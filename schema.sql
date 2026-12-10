@@ -31,3 +31,7 @@ having count(distinct outcome) > 1 and count(*) >= 2;
 grant usage on schema public to anon, authenticated;
 grant select, insert on public.reports to anon, authenticated;
 grant select on public.branch_conflicts to anon, authenticated;
+
+-- v1.1: loan type
+alter table public.reports add column if not exists loan_type text not null default '전세'
+  check (loan_type in ('전세','주담대','신용'));
