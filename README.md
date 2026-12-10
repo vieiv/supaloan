@@ -2,7 +2,7 @@
 
 같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.
 
-Live: https://geujijeom-demo.surge.sh
+Live: https://supaloan.surge.sh
 
 Single-file app (`index.html`, no build step) on Supabase:
 - **Database**: `reports` table + `branch_conflicts` view (`schema.sql`), public read/insert via RLS
