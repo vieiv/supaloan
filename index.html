@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0c0c0f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>그 지점은 뭐래?</title>
-<meta name="description" content="같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.">
-<meta property="og:title" content="그 지점은 뭐래?">
-<meta property="og:description" content="같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.">
+<title>Supaloan: What Did That Branch Say?</title>
+<meta name="description" content="Same profile, different answer. Live, anonymous reports on how each Korean bank branch handled jeonse, mortgage and credit loans.">
+<meta property="og:title" content="Supaloan: What Did That Branch Say?">
+<meta property="og:description" content="Same profile, different answer. Live, anonymous reports on how each Korean bank branch handled jeonse, mortgage and credit loans.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -60,7 +60,7 @@
 <body>
 <main>
   <button id="langBtn" type="button">EN</button>
-  <h1>그 지점은 뭐래?</h1>
+  <h1 data-i18n="h1">그 지점은 뭐래?</h1>
   <p class="sub" data-i18n="sub">같은 조건, 다른 대답. 전세·주담대·신용대출, 지점별 실제 제보로 고르세요.</p>
 
   <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
@@ -109,6 +109,7 @@ const BANKS = ['KB','신한','우리','하나','NH','기업','카카오뱅크','
 const OUTCOMES = ['승인','한도축소','거절','보류'];
 
 const I18N = {
+  h1: 'What did that branch say?',
   sub: 'Same profile, different answer. Pick your bank branch for jeonse, mortgage or credit loans using real reports.',
   conflictH: '⚠️ Same profile, different answers by branch',
   browseH: 'Reports matching my profile',
@@ -132,7 +133,7 @@ const VAL_EN = {
   '신혼부부':'Newlyweds','보증금 3억 초과':'Deposit > ₩300M','갱신계약':'Lease renewal','외국인/재외국민':'Foreigner/overseas Korean',
   '생애최초':'First-time buyer','다주택':'Multiple homes','청년(만 34세 이하)':'Youth (≤ 34)','DSR 40% 근접':'DSR near 40%','신용점수 낮음':'Low credit score','HUG/HF 보증':'HUG/HF guarantee',
 };
-let lang = localStorage.getItem('lang') || 'ko';
+let lang = localStorage.getItem('lang') || 'en';
 const T = k => lang === 'en' ? I18N[k] : (KO[k] !== undefined ? KO[k] : null);
 const V = v => lang === 'en' ? (VAL_EN[v] || v) : v;
 const KO_STATIC = {};
