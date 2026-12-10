@@ -94,3 +94,118 @@ create trigger report_limit before insert on public.reports
 alter table public.reports drop constraint if exists detail_len;
 alter table public.reports add constraint detail_len check (char_length(detail) <= 300);
 -- To hide a report: update reports set hidden = true where id = '...';  Review: select * from flags order by created_at desc;
+
+-- ===================== v4: loan terms, confirmations, and branch summaries =====================
+begin;
+
+alter table public.reports
+  add column offered_rate numeric(5,2) check (offered_rate between 0 and 100),
+  add column limit_percent numeric(5,2) check (limit_percent between 0 and 100),
+  add column processing_days integer check (processing_days between 0 and 365),
+  add column extra_documents text[] check (
+    array_position(extra_documents, null) is null and
+    extra_documents <@ array['소득증빙','재직증명서','주민등록등본','가족관계증명서','임대차계약서','등기부등본']::text[]
+  );
+
+create table public.confirmations (
+  report_id uuid not null references public.reports(id) on delete cascade,
+  user_id uuid not null default auth.uid(),
+  primary key (report_id, user_id)
+);
+alter table public.confirmations enable row level security;
+revoke all on public.confirmations from public, anon, authenticated;
+grant insert (report_id, user_id) on public.confirmations to authenticated;
+create policy "authed confirm visible report" on public.confirmations for insert to authenticated
+  with check (auth.uid() = user_id and exists (
+    select 1 from public.reports r where r.id = confirmations.report_id and not r.hidden
+  ));
+
+-- This view exposes aggregates only, never confirmation identities.
+create view public.report_confirmation_counts as
+select c.report_id, count(*) as confirmation_count,
+       coalesce(bool_or(c.user_id = auth.uid()), false) as confirmed_by_me
+from public.confirmations c
+join public.reports r on r.id = c.report_id
+where not r.hidden
+group by c.report_id;
+revoke all on public.report_confirmation_counts from public, anon, authenticated;
+grant select on public.report_confirmation_counts to anon, authenticated;
+
+create extension if not exists pg_trgm with schema extensions;
+set local search_path = public, extensions, pg_catalog;
+create index reports_visible_branch_search on public.reports using gin (lower(branch) gin_trgm_ops)
+  where not hidden;
+create index reports_visible_bank_loan_created on public.reports (bank, loan_type, created_at desc)
+  where not hidden;
+
+create function public.filtered_reports_v4(
+  p_bank text, p_loan text, p_tags text[], p_query text, p_recent boolean
+)
+returns table (
+  id uuid, created_at timestamptz, bank text, branch text, loan_type text,
+  outcome text, tags text[], detail text, offered_rate numeric,
+  limit_percent numeric, processing_days integer, extra_documents text[]
+)
+language sql stable security invoker as $$
+  select r.id, r.created_at, r.bank, r.branch, r.loan_type, r.outcome, r.tags, r.detail,
+         r.offered_rate, r.limit_percent, r.processing_days, r.extra_documents
+  from public.reports r
+  where not r.hidden
+    and (p_bank is null or r.bank = p_bank)
+    and (p_loan is null or r.loan_type = p_loan)
+    and (p_tags is null or r.tags @> p_tags)
+    and (not p_recent or r.created_at >= now() - interval '30 days')
+    and (p_query is null or lower(r.branch) like
+         '%' || replace(replace(replace(lower(left(p_query, 80)), '!', '!!'), '%', '!%'), '_', '!_') || '%'
+         escape '!');
+$$;
+
+create function public.browse_reports_v4(
+  p_bank text, p_loan text, p_tags text[], p_query text, p_recent boolean, p_confirmed boolean
+)
+returns table (
+  id uuid, created_at timestamptz, bank text, branch text, loan_type text, outcome text,
+  tags text[], detail text, offered_rate numeric, limit_percent numeric,
+  processing_days integer, extra_documents text[], confirmation_count bigint, confirmed_by_me boolean
+)
+language sql stable security invoker as $$
+  select r.*, coalesce(c.confirmation_count, 0) as confirmation_count,
+         coalesce(c.confirmed_by_me, false) as confirmed_by_me
+  from public.filtered_reports_v4(p_bank, p_loan, p_tags, p_query, p_recent) r
+  left join public.report_confirmation_counts c on c.report_id = r.id
+  order by case when p_confirmed then coalesce(c.confirmation_count, 0) end desc,
+           r.created_at desc, r.id
+  limit 50;
+$$;
+
+create function public.branch_scorecards_v4(
+  p_bank text, p_loan text, p_tags text[], p_query text, p_recent boolean
+)
+returns table (
+  bank text, branch text, loan_type text, approved bigint, reduced bigint,
+  rejected bigint, pending bigint, offered_rate double precision, limit_percent double precision,
+  processing_days double precision, latest_report_at timestamptz
+)
+language sql stable security invoker as $$
+  select r.bank, r.branch, r.loan_type,
+         count(*) filter (where r.outcome = '승인'),
+         count(*) filter (where r.outcome = '한도축소'),
+         count(*) filter (where r.outcome = '거절'),
+         count(*) filter (where r.outcome = '보류'),
+         percentile_cont(0.5) within group (order by r.offered_rate::double precision),
+         percentile_cont(0.5) within group (order by r.limit_percent::double precision),
+         percentile_cont(0.5) within group (order by r.processing_days::double precision),
+         max(r.created_at)
+  from public.filtered_reports_v4(p_bank, p_loan, p_tags, p_query, p_recent) r
+  group by r.bank, r.branch, r.loan_type
+  order by r.bank, r.branch, r.loan_type;
+$$;
+
+revoke execute on function public.filtered_reports_v4(text,text,text[],text,boolean),
+  public.browse_reports_v4(text,text,text[],text,boolean,boolean),
+  public.branch_scorecards_v4(text,text,text[],text,boolean) from public;
+grant execute on function public.filtered_reports_v4(text,text,text[],text,boolean),
+  public.browse_reports_v4(text,text,text[],text,boolean,boolean),
+  public.branch_scorecards_v4(text,text,text[],text,boolean) to anon, authenticated;
+
+commit;
