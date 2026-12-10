@@ -49,6 +49,7 @@
   .o-거절 { color: var(--pink); font-weight: 700; }
   .o-한도축소 { color: var(--amber); font-weight: 700; }
   .o-보류 { color: var(--mute); font-weight: 700; }
+  .loan { display: inline-block; background: var(--pink); color: #0c0c0f; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 6px; transform: rotate(-3deg); margin-right: 2px; }
   .empty { color: var(--mute); font-size: 13px; padding: 6px 0; }
   #keyWarning { background: #2a2410; border: 1px solid var(--amber); display: none; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) rotate(-1deg); background: var(--acid); color: #0c0c0f; padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; display: none; box-shadow: 3px 3px 0 var(--pink); }
@@ -57,7 +58,7 @@
 <body>
 <main>
   <h1>그 지점은 뭐래?</h1>
-  <p class="sub">같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.</p>
+  <p class="sub">같은 조건, 다른 대답. 전세·주담대·신용대출, 지점별 실제 제보로 고르세요.</p>
 
   <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
 
@@ -75,6 +76,8 @@
   <section>
     <h2>제보하기 — 방금 나온 그 지점, 뭐라던가요?</h2>
     <form id="form">
+      <label class="f">대출 종류</label>
+      <select id="loanType" required></select>
       <label class="f">은행</label>
       <select id="bank" required></select>
       <label class="f">지점 (예: 강남, 역삼 — 직원 이름은 적지 마세요)</label>
@@ -97,8 +100,9 @@ const SUPABASE_URL = 'https://tdwypmzqxgkvmuejiccf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkd3lwbXpxeGdrdm11ZWppY2NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODg1MTksImV4cCI6MjExMjQ2NDUxOX0.vkqigGfqI67qByLcAe6Rn1Qk0XZXhS1McB1I6X3lbog';
 // =============================================
 
-const TAGS = ['프리랜서/사업소득','재직 1년 미만','비거주 1주택','무주택','신혼부부','보증금 3억 초과','갱신계약','외국인/재외국민'];
-const BANKS = ['KB','신한','우리','하나','NH','기업'];
+const TAGS = ['프리랜서/사업소득','재직 1년 미만','비거주 1주택','무주택','신혼부부','보증금 3억 초과','갱신계약','외국인/재외국민','생애최초','다주택','청년(만 34세 이하)','DSR 40% 근접','신용점수 낮음','HUG/HF 보증'];
+const LOANS = ['전세','주담대','신용'];
+const BANKS = ['KB','신한','우리','하나','NH','기업','카카오뱅크','토스뱅크','케이뱅크','SC제일'];
 const OUTCOMES = ['승인','한도축소','거절','보류'];
 
 const configured = !SUPABASE_URL.includes('YOUR_PROJECT');
@@ -110,6 +114,7 @@ const rendered = new Set();
 function fillSelect(id, opts) {
   document.getElementById(id).innerHTML = opts.map(o => `<option>${o}</option>`).join('');
 }
+fillSelect('loanType', LOANS);
 fillSelect('bank', BANKS);
 fillSelect('outcome', OUTCOMES);
 
@@ -145,7 +150,7 @@ function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').re
 function reportHtml(r, fresh) {
   const chips = r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('');
   return `<div class="report${fresh ? ' fresh' : ''}" data-id="${r.id}">
-    <div><b>${esc(r.bank)} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${r.outcome}</span> ${fresh ? '· 방금 제보' : ''}</div>
+    <div><span class="loan">${esc(r.loan_type || '전세')}</span> <b>${esc(r.bank)} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${r.outcome}</span> ${fresh ? '· 방금 제보' : ''}</div>
     <div>${chips}</div>
     ${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ''}
     <div class="meta">${ago(r.created_at)}</div>
@@ -199,6 +204,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   const row = {
     bank: document.getElementById('bank').value,
     branch: normBranch(document.getElementById('branch').value),
+    loan_type: document.getElementById('loanType').value,
     outcome: document.getElementById('outcome').value,
     tags,
     detail: document.getElementById('detail').value.trim() || null,
