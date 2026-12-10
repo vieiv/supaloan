@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0c0c0f">
@@ -11,17 +11,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=Space+Mono:wght@700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Sans:wght@400;700&family=Space+Mono:wght@700&display=swap');
   * { box-sizing: border-box; margin: 0; }
   :root { --bg:#0c0c0f; --card:#16161b; --line:#2a2a33; --ink:#f2f2ea; --mute:#8d8d99; --acid:#c6ff3d; --pink:#ff4fa3; --amber:#ffb547; }
-  body { font-family: 'IBM Plex Sans KR', -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--ink);
+  body { font-family: var(--ui-fonts); background: var(--bg); color: var(--ink);
     background-image: radial-gradient(circle at 15% -10%, rgba(198,255,61,.12), transparent 40%), radial-gradient(circle at 110% 30%, rgba(255,79,163,.12), transparent 40%); min-height: 100vh; }
   main { max-width: 640px; margin: 0 auto; padding: 28px 16px 90px; }
-  h1 { font-family: 'Black Han Sans', sans-serif; font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -1px; color: var(--acid); transform: rotate(-1.5deg); text-shadow: 3px 3px 0 var(--pink); }
+  :root { --ui-fonts: 'IBM Plex Sans KR', 'Noto Sans', system-ui, sans-serif; }
+  h1 { font-family: 'Black Han Sans', var(--ui-fonts); font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -1px; color: var(--acid); transform: rotate(-1.5deg); text-shadow: 3px 3px 0 var(--pink); }
   .sub { color: var(--mute); margin: 12px 0 24px; font-size: 14px; border-left: 3px solid var(--pink); padding-left: 10px; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 5px 5px 0 #000; }
-  h2 { font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--acid); margin-bottom: 14px; }
-  label.f { display: block; font-size: 12px; color: var(--mute); margin: 14px 0 5px; font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; }
+  h2 { font-family: 'Space Mono', var(--ui-fonts); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--acid); margin-bottom: 14px; }
+  label.f { display: block; font-size: 12px; color: var(--mute); margin: 14px 0 5px; font-family: 'Space Mono', var(--ui-fonts); }
   select, input[type=text], textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #0f0f13; color: var(--ink); font-family: inherit; }
   select:focus, input[type=text]:focus, textarea:focus { outline: none; border-color: var(--acid); box-shadow: 0 0 0 3px rgba(198,255,61,.18); }
   textarea { resize: vertical; min-height: 64px; }
@@ -30,7 +31,7 @@
   .tags label:hover { transform: rotate(-2deg) scale(1.04); border-color: var(--acid); }
   .tags input { display: none; }
   .tags label.sel { background: var(--acid); color: #0c0c0f; border: 1px solid var(--acid); font-weight: 600; transform: rotate(-2deg); }
-  button.submit { width: 100%; margin-top: 18px; padding: 14px; background: var(--acid); color: #0c0c0f; border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; letter-spacing: .5px; box-shadow: 4px 4px 0 var(--pink); transition: transform .1s, box-shadow .1s; }
+  button.submit { width: 100%; margin-top: 18px; padding: 14px; background: var(--acid); color: #0c0c0f; border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Space Mono', var(--ui-fonts); letter-spacing: .5px; box-shadow: 4px 4px 0 var(--pink); transition: transform .1s, box-shadow .1s; }
   button.submit:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--pink); }
   button.submit:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--pink); }
   .conflict { background: #1d0f17; border: 1px solid var(--pink); box-shadow: 5px 5px 0 var(--pink); }
@@ -45,7 +46,7 @@
   .smallButton:disabled, .submit:disabled { opacity: .65; cursor: default; }
   .report { padding: 12px 0; border-top: 1px dashed var(--line); font-size: 14px; }
   .report:first-of-type { border-top: 0; }
-  .report .meta, .meta { color: var(--mute); font-size: 12px; margin-top: 4px; font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; }
+  .report .meta, .meta { color: var(--mute); font-size: 12px; margin-top: 4px; font-family: 'Space Mono', var(--ui-fonts); }
   .report .detail { color: #d6d6cc; margin-top: 5px; white-space: pre-wrap; }
   .report.fresh { background: rgba(198,255,61,.08); margin: 0 -18px; padding: 12px 18px; border-left: 3px solid var(--acid); animation: pop .5s ease-out; }
   @keyframes pop { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -55,8 +56,7 @@
   .o-한도축소 { color: var(--amber); font-weight: 700; }
   .o-보류 { color: var(--mute); font-weight: 700; }
   .loan { display: inline-block; background: var(--pink); color: #0c0c0f; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 6px; transform: rotate(-3deg); margin-right: 2px; }
-  #langBtn { position: fixed; top: 14px; right: 14px; z-index: 10; background: transparent; color: var(--acid); border: 1px dashed var(--acid); border-radius: 999px; padding: 6px 12px; font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; }
-  #langBtn:hover { background: var(--acid); color: #0c0c0f; }
+  #language { display: block; width: auto; margin: 0 0 12px auto; color: var(--acid); border: 1px dashed var(--acid); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
   .empty { color: var(--mute); font-size: 13px; padding: 6px 0; }
   #keyWarning { background: #2a2410; border: 1px solid var(--amber); display: none; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) rotate(-1deg); background: var(--acid); color: #0c0c0f; padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; display: none; box-shadow: 3px 3px 0 var(--pink); }
@@ -64,11 +64,18 @@
 </head>
 <body>
 <main>
-  <button id="langBtn" type="button">EN</button>
+  <select id="language" data-i18n-label="language" aria-label="언어">
+    <option value="en" lang="en">EN</option>
+    <option value="ko" lang="ko">한국어</option>
+    <option value="fr" lang="fr">Français</option>
+    <option value="it" lang="it">Italiano</option>
+    <option value="de" lang="de">Deutsch</option>
+    <option value="es" lang="es">Español</option>
+  </select>
   <h1 data-i18n="h1">그 지점은 뭐래?</h1>
   <p class="sub" data-i18n="sub">전세·주담대·신용대출, 은행 지점에서 어떤 답변을 들었는지 제보를 확인하세요.</p>
 
-  <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
+  <section id="keyWarning" data-i18n="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
 
   <section class="conflict" id="conflicts" style="display:none">
     <h2 data-i18n="conflictH">⚠️ 공통 조건이 있지만 답변이 다릅니다</h2>
@@ -119,6 +126,8 @@ const BANKS = ['KB','신한','우리','하나','NH','기업','카카오뱅크','
 const OUTCOMES = ['승인','한도축소','거절','보류'];
 
 const I18N = {
+  language: 'Language',
+  keyWarning: 'Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html to use this app.',
   h1: 'What did that branch say?',
   sub: 'See what people were told at Korean bank branches about jeonse, mortgage, and credit loans.',
   conflictH: '⚠️ Different answers for a shared profile tag',
@@ -158,17 +167,122 @@ const VAL_EN = {
   '신혼부부':'Newlyweds','보증금 3억 초과':'Deposit > ₩300M','갱신계약':'Lease renewal','외국인/재외국민':'Foreigner/overseas Korean',
   '생애최초':'First-time buyer','다주택':'Multiple homes','청년(만 34세 이하)':'Youth (≤ 34)','DSR 40% 근접':'DSR near 40%','신용점수 낮음':'Low credit score','HUG/HF 보증':'HUG/HF guarantee',
 };
-let lang = localStorage.getItem('lang') || 'en';
-const T = k => lang === 'en' ? I18N[k] : (KO[k] !== undefined ? KO[k] : null);
-const V = v => lang === 'en' ? (VAL_EN[v] || v) : v;
-const KO_STATIC = {};
+const FR = {
+  language: 'Langue', keyWarning: 'Renseignez SUPABASE_URL et SUPABASE_ANON_KEY dans index.html pour utiliser cette application.',
+  h1: 'Qu’a dit cette agence ?', sub: 'Découvrez les réponses données dans les agences bancaires coréennes au sujet des prêts pour un dépôt jeonse, des prêts hypothécaires et des prêts sans garantie.',
+  conflictH: '⚠️ Des réponses différentes pour un critère commun', browseH: 'Témoignages correspondant à mon profil', formH: 'Témoignez : que vient de vous dire cette agence ?',
+  lLoan: 'Type de prêt', lBank: 'Banque', lBranch: 'Agence (ex. Gangnam, Yeoksam : n’indiquez ni nom ni coordonnées du personnel)',
+  lOutcome: 'Résultat', lTags: 'Mon profil (sélectionnez tous les critères pertinents)', lDetail: 'Détails (documents demandés, plafond, motif de refus, délai…)',
+  phBranch: 'Ex. Gangnam : sans nom ni coordonnées du personnel', phDetail: 'N’indiquez ni nom ni coordonnées du personnel',
+  submit: 'Envoyer le témoignage', loading: 'Chargement des témoignages…', empty: 'Aucun témoignage pour le moment. Soyez la première personne à en publier un.',
+  justNow: 'à l’instant', now: 'à l’instant', min: ' min plus tôt', hr: ' h plus tôt', day: ' j plus tôt',
+  cnt: (n, people) => `(${n} témoignages de ${people} personnes sur les 90 derniers jours)`,
+  conflictDetails: 'Ces témoignages ont un critère en commun ; les autres détails peuvent différer.',
+  needTag: 'Sélectionnez au moins un critère', needBranch: 'Indiquez une agence', fail: 'Impossible d’envoyer le témoignage. Réessayez.', ok: 'Témoignage envoyé. Merci !',
+  authFail: 'Impossible de démarrer une session anonyme. Réessayez.', dailyLimit: 'Vous avez atteint la limite de 3 témoignages en 24 heures. Réessayez plus tard.',
+  flag: 'Signaler', flagOk: 'Merci. Ce témoignage a été signalé pour examen.', flagDuplicate: 'Vous avez déjà signalé ce témoignage.', flagFail: 'Impossible de signaler ce témoignage. Réessayez.',
+  all: 'Tous', copyLink: 'Copier le lien', copied: 'Lien des filtres copié.', copyFail: 'Impossible de copier le lien. Vous pouvez le copier depuis la barre d’adresse.',
+  loadFail: 'Impossible de charger les témoignages. Réessayez.',
+};
+const IT = {
+  language: 'Lingua', keyWarning: 'Per usare l’app, imposta SUPABASE_URL e SUPABASE_ANON_KEY in index.html.',
+  h1: 'Cos’ha detto quella filiale?', sub: 'Scopri quali risposte hanno ricevuto le persone nelle filiali coreane su prestiti per il deposito jeonse, mutui e prestiti senza garanzia.',
+  conflictH: '⚠️ Risposte diverse per un criterio in comune', browseH: 'Testimonianze adatte al mio profilo', formH: 'Racconta: cosa ti ha appena detto quella filiale?',
+  lLoan: 'Tipo di prestito', lBank: 'Banca', lBranch: 'Filiale (es. Gangnam, Yeoksam: non indicare nomi o recapiti del personale)',
+  lOutcome: 'Esito', lTags: 'Il mio profilo (seleziona tutte le opzioni pertinenti)', lDetail: 'Dettagli (documenti richiesti, importo massimo, motivo del rifiuto, tempi…)',
+  phBranch: 'Es. Gangnam: senza nomi o recapiti del personale', phDetail: 'Non indicare nomi o recapiti del personale',
+  submit: 'Invia testimonianza', loading: 'Caricamento delle testimonianze…', empty: 'Non ci sono ancora testimonianze. Condividi la prima.',
+  justNow: 'appena pubblicata', now: 'adesso', min: ' min fa', hr: ' h fa', day: ' gg fa',
+  cnt: (n, people) => `(${n} testimonianze da ${people} persone, negli ultimi 90 giorni)`,
+  conflictDetails: 'Queste testimonianze hanno un criterio in comune; gli altri dettagli possono variare.',
+  needTag: 'Seleziona almeno un criterio', needBranch: 'Indica una filiale', fail: 'Impossibile inviare la testimonianza. Riprova.', ok: 'Testimonianza inviata. Grazie!',
+  authFail: 'Impossibile avviare una sessione anonima. Riprova.', dailyLimit: 'Hai raggiunto il limite di 3 testimonianze in 24 ore. Riprova più tardi.',
+  flag: 'Segnala', flagOk: 'Grazie. La testimonianza è stata segnalata per una verifica.', flagDuplicate: 'Hai già segnalato questa testimonianza.', flagFail: 'Impossibile segnalare la testimonianza. Riprova.',
+  all: 'Tutti', copyLink: 'Copia link', copied: 'Link con i filtri copiato.', copyFail: 'Impossibile copiare il link. Puoi copiarlo dalla barra degli indirizzi.',
+  loadFail: 'Impossibile caricare le testimonianze. Riprova.',
+};
+const DE = {
+  language: 'Sprache', keyWarning: 'Trage SUPABASE_URL und SUPABASE_ANON_KEY in index.html ein, um die App zu nutzen.',
+  h1: 'Was hat diese Filiale gesagt?', sub: 'Lies, welche Antworten Menschen in koreanischen Bankfilialen zu Jeonse-Kautionskrediten, Hypotheken und unbesicherten Krediten erhalten haben.',
+  conflictH: '⚠️ Unterschiedliche Antworten bei einem gemeinsamen Merkmal', browseH: 'Berichte passend zu meinem Profil', formH: 'Berichte: Was hat dir die Filiale gerade gesagt?',
+  lLoan: 'Kreditart', lBank: 'Bank', lBranch: 'Filiale (z. B. Gangnam, Yeoksam; keine Namen oder Kontaktdaten von Mitarbeitenden angeben)',
+  lOutcome: 'Ergebnis', lTags: 'Mein Profil (wähle alles Zutreffende aus)', lDetail: 'Details (verlangte Unterlagen, Höchstbetrag, Ablehnungsgrund, Bearbeitungsdauer …)',
+  phBranch: 'Z. B. Gangnam; keine Namen oder Kontaktdaten', phDetail: 'Keine Namen oder Kontaktdaten von Mitarbeitenden angeben',
+  submit: 'Bericht senden', loading: 'Berichte werden geladen …', empty: 'Noch keine Berichte. Teile den ersten.',
+  justNow: 'gerade gemeldet', now: 'gerade eben', min: ' Min. her', hr: ' Std. her', day: ' T. her',
+  cnt: (n, people) => `(${n} Berichte von ${people} Personen in den letzten 90 Tagen)`,
+  conflictDetails: 'Diese Berichte haben ein Merkmal gemeinsam; andere Details können sich unterscheiden.',
+  needTag: 'Wähle mindestens ein Merkmal aus', needBranch: 'Gib eine Filiale an', fail: 'Der Bericht konnte nicht gesendet werden. Versuche es erneut.', ok: 'Bericht gesendet. Danke!',
+  authFail: 'Die anonyme Sitzung konnte nicht gestartet werden. Versuche es erneut.', dailyLimit: 'Du hast das Limit von 3 Berichten in 24 Stunden erreicht. Versuche es später erneut.',
+  flag: 'Melden', flagOk: 'Danke. Der Bericht wurde zur Prüfung gemeldet.', flagDuplicate: 'Du hast diesen Bericht bereits gemeldet.', flagFail: 'Der Bericht konnte nicht gemeldet werden. Versuche es erneut.',
+  all: 'Alle', copyLink: 'Link kopieren', copied: 'Filterlink kopiert.', copyFail: 'Der Link konnte nicht kopiert werden. Du kannst ihn aus der Adressleiste kopieren.',
+  loadFail: 'Die Berichte konnten nicht geladen werden. Versuche es erneut.',
+};
+const ES = {
+  language: 'Idioma', keyWarning: 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en index.html para usar la aplicación.',
+  h1: '¿Qué dijo esa sucursal?', sub: 'Lee qué respuestas recibieron otras personas en sucursales bancarias coreanas sobre préstamos para el depósito jeonse, hipotecas y préstamos sin garantía.',
+  conflictH: '⚠️ Respuestas distintas para un criterio compartido', browseH: 'Testimonios que coinciden con mi perfil', formH: 'Cuéntalo: ¿qué te acaba de decir esa sucursal?',
+  lLoan: 'Tipo de préstamo', lBank: 'Banco', lBranch: 'Sucursal (p. ej., Gangnam o Yeoksam; no incluyas nombres ni datos de contacto del personal)',
+  lOutcome: 'Resultado', lTags: 'Mi perfil (selecciona todas las opciones que correspondan)', lDetail: 'Detalles (documentos solicitados, importe máximo, motivo del rechazo, plazo…)',
+  phBranch: 'P. ej., Gangnam; sin nombres ni datos de contacto del personal', phDetail: 'No incluyas nombres ni datos de contacto del personal',
+  submit: 'Enviar testimonio', loading: 'Cargando testimonios…', empty: 'Aún no hay testimonios. Comparte el primero.',
+  justNow: 'recién publicado', now: 'ahora mismo', min: ' min atrás', hr: ' h atrás', day: ' d atrás',
+  cnt: (n, people) => `(${n} testimonios de ${people} personas en los últimos 90 días)`,
+  conflictDetails: 'Estos testimonios comparten un criterio; los demás detalles pueden ser distintos.',
+  needTag: 'Selecciona al menos un criterio', needBranch: 'Indica una sucursal', fail: 'No se pudo enviar el testimonio. Inténtalo de nuevo.', ok: 'Testimonio enviado. ¡Gracias!',
+  authFail: 'No se pudo iniciar una sesión anónima. Inténtalo de nuevo.', dailyLimit: 'Has alcanzado el límite de 3 testimonios en 24 horas. Inténtalo más tarde.',
+  flag: 'Denunciar', flagOk: 'Gracias. El testimonio se ha denunciado para su revisión.', flagDuplicate: 'Ya denunciaste este testimonio.', flagFail: 'No se pudo denunciar el testimonio. Inténtalo de nuevo.',
+  all: 'Todos', copyLink: 'Copiar enlace', copied: 'Enlace de los filtros copiado.', copyFail: 'No se pudo copiar el enlace. Puedes copiarlo desde la barra de direcciones.',
+  loadFail: 'No se pudieron cargar los testimonios. Inténtalo de nuevo.',
+};
+const VAL_FR = {
+  '전세':'Prêt pour dépôt jeonse','주담대':'Prêt hypothécaire','신용':'Prêt sans garantie',
+  '승인':'Accepté','한도축소':'Plafond réduit','거절':'Refusé','보류':'En attente',
+  '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
+  '프리랜서/사업소득':'Revenus d’activité indépendante','재직 1년 미만':'En poste depuis moins d’un an','비거주 1주택':'Un logement possédé sans y habiter','무주택':'Sans logement en propriété',
+  '신혼부부':'Jeunes mariés','보증금 3억 초과':'Dépôt supérieur à 300 millions de wons','갱신계약':'Renouvellement du bail','외국인/재외국민':'Étranger ou Coréen résidant à l’étranger',
+  '생애최초':'Premier achat immobilier','다주택':'Plusieurs logements en propriété','청년(만 34세 이하)':'Jeunes (34 ans ou moins)','DSR 40% 근접':'Ratio de service de la dette proche de 40 %','신용점수 낮음':'Score de crédit faible','HUG/HF 보증':'Garantie HUG/HF',
+};
+const VAL_IT = {
+  '전세':'Prestito per deposito jeonse','주담대':'Mutuo ipotecario','신용':'Prestito senza garanzia',
+  '승인':'Approvato','한도축소':'Massimale ridotto','거절':'Rifiutato','보류':'In sospeso',
+  '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
+  '프리랜서/사업소득':'Reddito da lavoro autonomo o d’impresa','재직 1년 미만':'Al lavoro da meno di un anno','비거주 1주택':'Proprietà di una casa in cui non si abita','무주택':'Nessuna casa di proprietà',
+  '신혼부부':'Neosposi','보증금 3억 초과':'Deposito oltre 300 milioni di won','갱신계약':'Rinnovo del contratto di affitto','외국인/재외국민':'Straniero o coreano residente all’estero',
+  '생애최초':'Primo acquisto di una casa','다주택':'Più case di proprietà','청년(만 34세 이하)':'Giovani (fino a 34 anni)','DSR 40% 근접':'Rapporto di servizio del debito vicino al 40%','신용점수 낮음':'Merito creditizio basso','HUG/HF 보증':'Garanzia HUG/HF',
+};
+const VAL_DE = {
+  '전세':'Jeonse-Kautionskredit','주담대':'Hypothekendarlehen','신용':'Unbesicherter Kredit',
+  '승인':'Genehmigt','한도축소':'Kreditlimit gesenkt','거절':'Abgelehnt','보류':'Zurückgestellt',
+  '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
+  '프리랜서/사업소득':'Einkommen aus selbstständiger oder gewerblicher Tätigkeit','재직 1년 미만':'Seit weniger als einem Jahr beschäftigt','비거주 1주택':'Eine Immobilie im Eigentum (nicht selbst bewohnt)','무주택':'Kein Wohneigentum',
+  '신혼부부':'Frisch verheiratet','보증금 3억 초과':'Kaution über 300 Mio. Won','갱신계약':'Verlängerung des Mietvertrags','외국인/재외국민':'Ausländische oder im Ausland lebende koreanische Person',
+  '생애최초':'Erster Immobilienkauf','다주택':'Mehrere Immobilien im Eigentum','청년(만 34세 이하)':'Junge Menschen (bis 34 Jahre)','DSR 40% 근접':'Schuldendienstquote nahe 40 %','신용점수 낮음':'Niedrige Kreditwürdigkeit','HUG/HF 보증':'HUG/HF-Garantie',
+};
+const VAL_ES = {
+  '전세':'Préstamo para el depósito jeonse','주담대':'Préstamo hipotecario','신용':'Préstamo sin garantía',
+  '승인':'Aprobado','한도축소':'Límite reducido','거절':'Rechazado','보류':'En espera',
+  '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
+  '프리랜서/사업소득':'Ingresos de actividad profesional independiente o negocio','재직 1년 미만':'Menos de un año en el empleo actual','비거주 1주택':'Una vivienda en propiedad en la que no se reside','무주택':'Sin vivienda en propiedad',
+  '신혼부부':'Recién casados','보증금 3억 초과':'Depósito superior a 300 millones de wones','갱신계약':'Renovación del contrato de alquiler','외국인/재외국민':'Persona extranjera o coreana residente en el extranjero',
+  '생애최초':'Primera compra de vivienda','다주택':'Varias viviendas en propiedad','청년(만 34세 이하)':'Jóvenes (hasta 34 años)','DSR 40% 근접':'Ratio de servicio de la deuda cercano al 40 %','신용점수 낮음':'Puntuación crediticia baja','HUG/HF 보증':'Garantía HUG/HF',
+};
+const KO_STATIC = { language: document.getElementById('language').getAttribute('aria-label') };
 document.querySelectorAll('[data-i18n]').forEach(el => KO_STATIC[el.dataset.i18n] = el.textContent);
 document.querySelectorAll('[data-i18n-ph]').forEach(el => KO_STATIC[el.dataset.i18nPh] = el.placeholder);
+const strings = { en: I18N, ko: { ...KO_STATIC, ...KO }, fr: FR, it: IT, de: DE, es: ES };
+const values = { en: VAL_EN, ko: {}, fr: VAL_FR, it: VAL_IT, de: VAL_DE, es: VAL_ES };
+const language = document.getElementById('language');
+const savedLang = localStorage.getItem('lang');
+let lang = Object.hasOwn(strings, savedLang) ? savedLang : 'en';
+const T = k => strings[lang][k];
+const V = v => Object.hasOwn(values[lang], v) ? values[lang][v] : v;
 function applyStatic() {
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = lang === 'en' ? I18N[el.dataset.i18n] : KO_STATIC[el.dataset.i18n]);
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = lang === 'en' ? I18N[el.dataset.i18nPh] : KO_STATIC[el.dataset.i18nPh]);
-  document.getElementById('langBtn').textContent = lang === 'en' ? '한국어' : 'EN';
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = T(el.dataset.i18nPh));
+  language.setAttribute('aria-label', T(language.dataset.i18nLabel));
+  language.value = lang;
 }
 const configured = !SUPABASE_URL.includes('YOUR_PROJECT');
 if (!configured) document.getElementById('keyWarning').style.display = 'block';
@@ -449,8 +563,8 @@ function toast(msg) {
 function relabelChips() {
   document.querySelectorAll('.tags label').forEach(l => { const i = l.querySelector('input'); l.querySelector('span').textContent = V(i.value); });
 }
-document.getElementById('langBtn').addEventListener('click', () => {
-  lang = lang === 'en' ? 'ko' : 'en'; localStorage.setItem('lang', lang);
+language.addEventListener('change', () => {
+  lang = language.value; localStorage.setItem('lang', lang);
   applyStatic(); fillSelects(); relabelChips(); loadReports(); loadConflicts();
 });
 applyStatic();
