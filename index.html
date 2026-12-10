@@ -22,7 +22,7 @@
   .sub { color: var(--mute); margin: 12px 0 24px; font-size: 14px; border-left: 3px solid var(--pink); padding-left: 10px; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 5px 5px 0 #000; }
   h2 { font-family: 'Space Mono', var(--ui-fonts); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--acid); margin-bottom: 14px; }
-  label.f { display: block; font-size: 12px; color: var(--mute); margin: 14px 0 5px; font-family: 'Space Mono', var(--ui-fonts); }
+  .f { display: block; font-size: 12px; color: var(--mute); margin: 14px 0 5px; font-family: 'Space Mono', var(--ui-fonts); }
   select, input[type=text], textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #0f0f13; color: var(--ink); font-family: inherit; }
   select:focus, input[type=text]:focus, textarea:focus { outline: none; border-color: var(--acid); box-shadow: 0 0 0 3px rgba(198,255,61,.18); }
   textarea { resize: vertical; min-height: 64px; }
@@ -42,6 +42,11 @@
   .conflict b.bank { color: var(--pink); }
   .filters { display: flex; gap: 12px; margin-bottom: 10px; }
   .filters > div { flex: 1; min-width: 0; }
+  .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0 12px; }
+  .terms input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #0f0f13; color: var(--ink); font: inherit; }
+  .scorecards { margin-top: 12px; }
+  .scorecards summary { cursor: pointer; color: var(--acid); font-weight: 600; }
+  .report .smallButton + .smallButton { margin-left: 6px; }
   .smallButton { background: transparent; color: var(--acid); border: 1px dashed var(--line); border-radius: 8px; padding: 5px 9px; margin-top: 8px; font: inherit; font-size: 12px; cursor: pointer; }
   .smallButton:disabled, .submit:disabled { opacity: .65; cursor: default; }
   .report { padding: 12px 0; border-top: 1px dashed var(--line); font-size: 14px; }
@@ -88,8 +93,19 @@
       <div><label class="f" for="filterBank" data-i18n="lBank">은행</label><select id="filterBank"></select></div>
       <div><label class="f" for="filterLoan" data-i18n="lLoan">대출 종류</label><select id="filterLoan"></select></div>
     </div>
+    <label class="f" for="branchSearch" data-i18n="search">지역 또는 지점 검색</label>
+    <input type="text" id="branchSearch" maxlength="80">
+    <div class="filters">
+      <div><label class="f" for="freshness" data-i18n="freshness">제보 기간</label><select id="freshness"></select></div>
+      <div><label class="f" for="reportSort" data-i18n="sort">정렬</label><select id="reportSort"></select></div>
+    </div>
     <div class="tags" id="filterTags"></div>
     <button id="copyLink" class="smallButton" type="button" data-i18n="copyLink">링크 복사</button>
+    <details class="scorecards">
+      <summary data-i18n="scorecards">지점별 제보 요약</summary>
+      <p class="meta" data-i18n="scoreIntro">현재 필터에 맞는 제보를 지점과 대출 종류별로 요약합니다. 순위나 추천이 아닙니다.</p>
+      <div id="scoreList"></div>
+    </details>
     <div id="reportList" style="margin-top:12px"><div class="empty">제보를 불러오는 중…</div></div>
   </section>
 
@@ -108,6 +124,13 @@
       <div class="tags" id="formTags"></div>
       <label class="f" data-i18n="lDetail">상세 (요구 서류, 한도, 거절 사유, 소요 시간…)</label>
       <textarea id="detail" maxlength="300" placeholder="직원 이름·연락처는 쓰지 마세요" data-i18n-ph="phDetail"></textarea>
+      <div class="terms">
+        <div><label class="f" for="offeredRate" data-i18n="rateField">제시 금리 (%)</label><input id="offeredRate" type="number" min="0" max="100" step="0.01"></div>
+        <div><label class="f" for="limitPercent" data-i18n="limitField">한도 (집값·보증금 대비 %)</label><input id="limitPercent" type="number" min="0" max="100" step="0.01"></div>
+        <div><label class="f" for="processingDays" data-i18n="daysField">처리 기간 (일)</label><input id="processingDays" type="number" min="0" max="365" step="1"></div>
+      </div>
+      <div class="f" data-i18n="documentsField">추가 요청 서류 (선택)</div>
+      <div class="tags" id="documentTags"></div>
       <button class="submit" type="submit" data-i18n="submit">제보 등록</button>
     </form>
   </section>
@@ -124,6 +147,7 @@ const TAGS = ['프리랜서/사업소득','재직 1년 미만','비거주 1주�
 const LOANS = ['전세','주담대','신용'];
 const BANKS = ['KB','신한','우리','하나','NH','기업','카카오뱅크','토스뱅크','케이뱅크','SC제일'];
 const OUTCOMES = ['승인','한도축소','거절','보류'];
+const DOCUMENTS = ['소득증빙','재직증명서','주민등록등본','가족관계증명서','임대차계약서','등기부등본'];
 
 const I18N = {
   language: 'Language',
@@ -148,6 +172,14 @@ const I18N = {
   all: 'All', copyLink: 'Copy link', copied: 'Filter link copied.',
   copyFail: 'Could not copy the link. You can copy it from the address bar.',
   loadFail: 'Could not load reports. Please try again.',
+  search: 'Search by district or branch', freshness: 'Report age', recent: 'Last 30 days',
+  sort: 'Sort by', newest: 'Newest', confirmedSort: 'Most confirmed',
+  scorecards: 'Branch report summaries',
+  scoreIntro: 'Reports matching your filters, grouped by branch and loan type. This is not a ranking or recommendation.',
+  rateField: 'Offered rate (%)', limitField: 'Limit (% of price or deposit)', daysField: 'Processing time (days)',
+  rateTerm: 'Offered rate', limitTerm: 'Limit', daysTerm: 'Processing days', documentsField: 'Extra documents requested (optional)',
+  documentsTerm: 'Extra documents', medianTerms: 'Median reported terms', latestReport: 'Latest report',
+  sameHere: 'Same here', confirmed: 'Confirmed', confirmFail: 'Could not confirm this report. Please try again.',
 };
 const KO = { justNow: '방금 제보', now: '방금', min: '분 전', hr: '시간 전', day: '일 전', cnt: (n, people) => `(최근 90일, ${people}명의 제보 ${n}건)`,
   conflictDetails: '이 제보들은 공통 태그가 하나 있지만, 다른 조건은 다를 수 있습니다.',
@@ -158,8 +190,14 @@ const KO = { justNow: '방금 제보', now: '방금', min: '분 전', hr: '시�
   flagFail: '신고를 접수하지 못했습니다. 다시 시도해 주세요.',
   all: '전체', copied: '필터 링크를 복사했습니다.', copyFail: '링크를 복사하지 못했습니다. 주소창에서 복사할 수 있습니다.',
   loadFail: '제보를 불러오지 못했습니다. 다시 시도해 주세요.',
+  recent: '최근 30일', newest: '최신순', confirmedSort: '공감 많은 순',
+  rateTerm: '제시 금리', limitTerm: '한도', daysTerm: '처리 일수', documentsTerm: '추가 서류',
+  medianTerms: '제보 조건 중앙값', latestReport: '최근 제보',
+  sameHere: '저도 그랬어요', confirmed: '공감 완료', confirmFail: '공감하지 못했습니다. 다시 시도해 주세요.',
   loading: '제보를 불러오는 중…', empty: '아직 제보가 없습니다. 첫 제보를 남겨주세요.' };
 const VAL_EN = {
+  '소득증빙':'Proof of income','재직증명서':'Employment certificate','주민등록등본':'Resident registration certificate',
+  '가족관계증명서':'Family relationship certificate','임대차계약서':'Lease agreement','등기부등본':'Property registry extract',
   '전세':'Jeonse','주담대':'Mortgage','신용':'Credit',
   '승인':'Approved','한도축소':'Limit cut','거절':'Rejected','보류':'On hold',
   '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
@@ -275,8 +313,9 @@ const values = { en: VAL_EN, ko: {}, fr: VAL_FR, it: VAL_IT, de: VAL_DE, es: VAL
 const language = document.getElementById('language');
 const savedLang = localStorage.getItem('lang');
 let lang = Object.hasOwn(strings, savedLang) ? savedLang : 'en';
-const T = k => strings[lang][k];
-const V = v => Object.hasOwn(values[lang], v) ? values[lang][v] : v;
+const T = k => strings[lang][k] ?? I18N[k];
+const V = v => Object.hasOwn(values[lang], v) ? values[lang][v] :
+  lang !== 'ko' && Object.hasOwn(VAL_EN, v) ? VAL_EN[v] : v;
 function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
@@ -306,7 +345,11 @@ const rendered = new Set();
 const list = document.getElementById('reportList');
 const bankFilter = document.getElementById('filterBank');
 const loanFilter = document.getElementById('filterLoan');
-const reportColumns = 'id, created_at, bank, branch, outcome, tags, detail, loan_type, hidden';
+const branchSearch = document.getElementById('branchSearch');
+const freshness = document.getElementById('freshness');
+const reportSort = document.getElementById('reportSort');
+const scoreList = document.getElementById('scoreList');
+const freshReports = new Map();
 let reportRequest = 0;
 
 function fillSelect(id, opts) {
@@ -320,12 +363,19 @@ function fillSelects() {
   fillSelect('outcome', OUTCOMES);
   fillSelect('filterBank', ['', ...BANKS]);
   fillSelect('filterLoan', ['', ...LOANS]);
+  fillFilterSelect(freshness, [['', 'all'], ['30', 'recent']]);
+  fillFilterSelect(reportSort, [['', 'newest'], ['confirmed', 'confirmedSort']]);
+}
+function fillFilterSelect(el, options) {
+  const current = el.value;
+  el.replaceChildren(...options.map(([value, label]) => new Option(T(label), value)));
+  el.value = current;
 }
 fillSelects();
 
-function tagChips(containerId, name) {
+function tagChips(containerId, name, options = TAGS) {
   const container = document.getElementById(containerId);
-  container.replaceChildren(...TAGS.map(t => {
+  container.replaceChildren(...options.map(t => {
     const label = node('label');
     const input = node('input');
     input.type = 'checkbox';
@@ -340,13 +390,20 @@ function tagChips(containerId, name) {
 }
 tagChips('filterTags', 'filter');
 tagChips('formTags', 'form');
+tagChips('documentTags', 'document', DOCUMENTS);
 
 function selectedTags(name) {
   return [...document.querySelectorAll(`input[name=${name}]:checked`)].map(c => c.value);
 }
 
 function filters() {
-  return { tags: selectedTags('filter'), bank: bankFilter.value, loan: loanFilter.value };
+  return { tags: selectedTags('filter'), bank: bankFilter.value, loan: loanFilter.value,
+    query: branchSearch.value.trim(), recent: freshness.value === '30', confirmed: reportSort.value === 'confirmed' };
+}
+
+function reportParams({ tags, bank, loan, query, recent }) {
+  return { p_bank: bank || null, p_loan: loan || null, p_tags: tags.length ? tags : null,
+    p_query: query || null, p_recent: recent };
 }
 
 function restoreFilters() {
@@ -358,26 +415,37 @@ function restoreFilters() {
   }
   if (BANKS.includes(params.get('bank'))) bankFilter.value = params.get('bank');
   if (LOANS.includes(params.get('loan'))) loanFilter.value = params.get('loan');
+  branchSearch.value = (params.get('q') || '').slice(0, 80);
+  freshness.value = params.get('days') === '30' ? '30' : '';
+  reportSort.value = params.get('sort') === 'confirmed' ? 'confirmed' : '';
 }
 
 function filterURL() {
   const url = new URL(location.href);
-  const { tags, loan, bank } = filters();
+  const { tags, loan, bank, query, recent, confirmed } = filters();
   url.search = '';
   if (tags.length) url.searchParams.set('tags', tags.join(','));
   if (loan) url.searchParams.set('loan', loan);
   if (bank) url.searchParams.set('bank', bank);
+  if (query) url.searchParams.set('q', query);
+  if (recent) url.searchParams.set('days', '30');
+  if (confirmed) url.searchParams.set('sort', 'confirmed');
   return url;
 }
 
 function changeFilters() {
   if (location.href !== filterURL().href) history.replaceState(null, '', filterURL());
-  loadReports();
+  loadReports(true);
 }
 
-for (const el of [document.getElementById('filterTags'), bankFilter, loanFilter]) {
+for (const el of [document.getElementById('filterTags'), bankFilter, loanFilter, freshness, reportSort]) {
   el.addEventListener('change', changeFilters);
 }
+let searchTimer;
+branchSearch.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(changeFilters, 250);
+});
 document.getElementById('copyLink').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(filterURL().href);
@@ -418,12 +486,45 @@ function reportNode(r, fresh) {
   chips.append(...r.tags.map(t => node('span', 'chip', V(t))));
   card.append(headline, chips);
   if (r.detail) card.append(node('div', 'detail', r.detail));
+  appendTerms(card, r);
+  if (r.extra_documents?.length) {
+    card.append(node('div', 'meta', `${T('documentsTerm')}: ${r.extra_documents.map(V).join(' · ')}`));
+  }
   card.append(node('div', 'meta', ago(r.created_at)));
   const flag = node('button', 'smallButton', T('flag'));
   flag.type = 'button';
   flag.addEventListener('click', () => flagReport(r.id, flag));
   card.append(flag);
+  const confirm = node('button', 'smallButton', `${T(r.confirmed_by_me ? 'confirmed' : 'sameHere')} · ${r.confirmation_count ?? 0}`);
+  confirm.type = 'button';
+  confirm.disabled = Boolean(r.confirmed_by_me);
+  confirm.addEventListener('click', () => confirmReport(r.id, confirm, r.confirmation_count ?? 0));
+  card.append(confirm);
   return card;
+}
+
+function appendTerms(card, r, title) {
+  const formatter = new Intl.NumberFormat(lang, { maximumFractionDigits: 3 });
+  const terms = [['rateTerm', r.offered_rate, '%'], ['limitTerm', r.limit_percent, '%'], ['daysTerm', r.processing_days, '']]
+    .filter(([, value]) => value != null)
+    .map(([key, value, unit]) => `${T(key)}: ${formatter.format(value)}${unit}`);
+  if (terms.length) card.append(node('div', 'meta', `${title ? title + ' — ' : ''}${terms.join(' · ')}`));
+}
+
+async function confirmReport(id, button, count) {
+  button.disabled = true;
+  let confirmed = false;
+  try {
+    if (!await ensureSession()) { toast(T('authFail')); return; }
+    const { error } = await sb.from('confirmations').insert({ report_id: id });
+    if (error && error.code !== '23505') { toast(T('confirmFail')); return; }
+    confirmed = true;
+    button.textContent = `${T('confirmed')} · ${Number(count) + (error ? 0 : 1)}`;
+    loadReports();
+    loadConflicts();
+  } finally {
+    button.disabled = confirmed;
+  }
 }
 
 async function flagReport(id, button) {
@@ -437,58 +538,62 @@ async function flagReport(id, button) {
   }
 }
 
-function matchesFilters(r, { tags, bank, loan }) {
-  return !r.hidden && (!bank || r.bank === bank) && (!loan || r.loan_type === loan) &&
-    tags.every(t => r.tags.includes(t));
-}
-
-function prependReport(r, fresh) {
-  if (!matchesFilters(r, filters())) return;
-  if (rendered.has(r.id)) return;
-  rendered.add(r.id);
-  const empty = list.querySelector('.empty');
-  if (empty) empty.remove();
-  list.prepend(reportNode(r, fresh));
-}
-
-async function loadReports() {
+async function loadReports(showLoading = false) {
   if (!sb) return;
-  const { tags, bank, loan } = filters();
+  const active = filters();
+  const params = reportParams(active);
   const request = ++reportRequest;
-  rendered.clear();
-  list.replaceChildren(node('div', 'empty', T('loading')));
-  let q = visibleReports().limit(50);
-  if (tags.length) q = q.contains('tags', tags);
-  if (bank) q = q.eq('bank', bank);
-  if (loan) q = q.eq('loan_type', loan);
-  const { data, error } = await q;
+  if (showLoading) list.replaceChildren(node('div', 'empty', T('loading')));
+  const [reports, scores] = await Promise.all([
+    sb.rpc('browse_reports_v4', { ...params, p_confirmed: active.confirmed }),
+    sb.rpc('branch_scorecards_v4', params),
+  ]);
   if (request !== reportRequest) return;
-  if (!data?.length && !rendered.size) {
-    list.replaceChildren(node('div', 'empty', T(error ? 'loadFail' : 'empty')));
-    return;
+  const now = Date.now();
+  for (const [id, until] of freshReports) if (now > until) freshReports.delete(id);
+  rendered.clear();
+  if (!reports.data?.length) {
+    list.replaceChildren(node('div', 'empty', T(reports.error ? 'loadFail' : 'empty')));
+  } else {
+    const cards = [];
+    for (const r of reports.data) {
+      if (rendered.has(r.id)) continue;
+      rendered.add(r.id);
+      cards.push(reportNode(r, freshReports.has(r.id)));
+    }
+    list.replaceChildren(...cards);
   }
-  for (const r of data || []) {
-    if (rendered.has(r.id)) continue;
-    rendered.add(r.id);
-    list.append(reportNode(r, false));
+  if (!scores.data?.length) {
+    scoreList.replaceChildren(node('div', 'empty', T(scores.error ? 'loadFail' : 'empty')));
+  } else {
+    scoreList.replaceChildren(...scores.data.map(scoreNode));
   }
 }
 
-function visibleReports() {
-  return sb.from('reports').select(reportColumns).eq('hidden', false)
-    .order('created_at', { ascending: false });
+function scoreNode(r) {
+  const card = node('div', 'report');
+  card.append(node('b', '', `${V(r.bank)} ${r.branch}`), ' ', node('span', 'loan', V(r.loan_type)));
+  const outcomes = node('div');
+  outcomes.append(...[r.approved, r.reduced, r.rejected, r.pending]
+    .map((count, i) => node('span', 'chip', `${V(OUTCOMES[i])}: ${count}`)));
+  card.append(outcomes);
+  appendTerms(card, r, T('medianTerms'));
+  card.append(node('div', 'meta', `${T('latestReport')}: ${ago(r.latest_report_at)}`));
+  return card;
 }
 
 async function loadConflictReports(c, container) {
   container.replaceChildren(node('div', 'empty', T('loading')));
   const cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
-  const { data, error } = await visibleReports().eq('bank', c.bank).eq('loan_type', c.loan_type)
-    .contains('tags', [c.tag]).gt('created_at', cutoff);
-  if (error || !data.length) {
+  const { data, error } = await sb.rpc('filtered_reports_v4', reportParams({ bank: c.bank, loan: c.loan_type, tags: [c.tag], recent: false }))
+    .gt('created_at', cutoff).order('created_at', { ascending: false });
+  if (error || !data?.length) {
     container.replaceChildren(node('div', 'empty', T(error ? 'loadFail' : 'empty')));
     return;
   }
-  container.replaceChildren(...data.map(r => reportNode(r, false)));
+  const { data: counts } = await sb.from('report_confirmation_counts').select('*').in('report_id', data.map(r => r.id));
+  const byId = new Map((counts || []).map(count => [count.report_id, count]));
+  container.replaceChildren(...data.map(r => reportNode({ ...r, ...byId.get(r.id) }, false)));
 }
 
 let conflictRequest = 0;
@@ -531,6 +636,10 @@ document.getElementById('form').addEventListener('submit', async e => {
     outcome: document.getElementById('outcome').value,
     tags,
     detail: document.getElementById('detail').value.trim() || null,
+    offered_rate: optionalNumber('offeredRate'),
+    limit_percent: optionalNumber('limitPercent'),
+    processing_days: optionalNumber('processingDays'),
+    extra_documents: selectedTags('document'),
   };
   if (!row.branch) { toast(T('needBranch')); return; }
   const form = e.target;
@@ -545,12 +654,17 @@ document.getElementById('form').addEventListener('submit', async e => {
       return;
     }
     form.reset();
-    document.querySelectorAll('#formTags label.sel').forEach(l => l.classList.remove('sel'));
+    form.querySelectorAll('.tags label.sel').forEach(l => l.classList.remove('sel'));
     toast(T('ok'));
   } finally {
     submit.disabled = false;
   }
 });
+
+function optionalNumber(id) {
+  const input = document.getElementById(id);
+  return input.value === '' ? null : input.valueAsNumber;
+}
 
 let toastTimer;
 function toast(msg) {
@@ -577,7 +691,8 @@ if (sb) {
     sb.channel('reports-live')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reports' }, p => {
         if (p.new.hidden) return;
-        prependReport(p.new, true);
+        freshReports.set(p.new.id, Date.now() + 15000);
+        loadReports();
         loadConflicts();
       })
       .subscribe(status => {
