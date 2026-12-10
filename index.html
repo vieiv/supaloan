@@ -50,6 +50,8 @@
   .o-한도축소 { color: var(--amber); font-weight: 700; }
   .o-보류 { color: var(--mute); font-weight: 700; }
   .loan { display: inline-block; background: var(--pink); color: #0c0c0f; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 6px; transform: rotate(-3deg); margin-right: 2px; }
+  #langBtn { position: fixed; top: 14px; right: 14px; z-index: 10; background: transparent; color: var(--acid); border: 1px dashed var(--acid); border-radius: 999px; padding: 6px 12px; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; cursor: pointer; }
+  #langBtn:hover { background: var(--acid); color: #0c0c0f; }
   .empty { color: var(--mute); font-size: 13px; padding: 6px 0; }
   #keyWarning { background: #2a2410; border: 1px solid var(--amber); display: none; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) rotate(-1deg); background: var(--acid); color: #0c0c0f; padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; display: none; box-shadow: 3px 3px 0 var(--pink); }
@@ -57,38 +59,39 @@
 </head>
 <body>
 <main>
+  <button id="langBtn" type="button">EN</button>
   <h1>그 지점은 뭐래?</h1>
-  <p class="sub">같은 조건, 다른 대답. 전세·주담대·신용대출, 지점별 실제 제보로 고르세요.</p>
+  <p class="sub" data-i18n="sub">같은 조건, 다른 대답. 전세·주담대·신용대출, 지점별 실제 제보로 고르세요.</p>
 
   <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
 
   <section class="conflict" id="conflicts" style="display:none">
-    <h2>⚠️ 같은 조건인데 지점마다 답이 다릅니다</h2>
+    <h2 data-i18n="conflictH">⚠️ 같은 조건인데 지점마다 답이 다릅니다</h2>
     <div id="conflictList"></div>
   </section>
 
   <section>
-    <h2>내 조건으로 제보 보기</h2>
+    <h2 data-i18n="browseH">내 조건으로 제보 보기</h2>
     <div class="tags" id="filterTags"></div>
     <div id="reportList" style="margin-top:12px"><div class="empty">제보를 불러오는 중…</div></div>
   </section>
 
   <section>
-    <h2>제보하기 — 방금 나온 그 지점, 뭐라던가요?</h2>
+    <h2 data-i18n="formH">제보하기 — 방금 나온 그 지점, 뭐라던가요?</h2>
     <form id="form">
-      <label class="f">대출 종류</label>
+      <label class="f" data-i18n="lLoan">대출 종류</label>
       <select id="loanType" required></select>
-      <label class="f">은행</label>
+      <label class="f" data-i18n="lBank">은행</label>
       <select id="bank" required></select>
-      <label class="f">지점 (예: 강남, 역삼 — 직원 이름은 적지 마세요)</label>
-      <input type="text" id="branch" required placeholder="강남">
-      <label class="f">결과</label>
+      <label class="f" data-i18n="lBranch">지점 (예: 강남, 역삼 — 직원 이름은 적지 마세요)</label>
+      <input type="text" id="branch" required placeholder="강남" data-i18n-ph="phBranch">
+      <label class="f" data-i18n="lOutcome">결과</label>
       <select id="outcome" required></select>
-      <label class="f">내 조건 (해당하는 것 전부)</label>
+      <label class="f" data-i18n="lTags">내 조건 (해당하는 것 전부)</label>
       <div class="tags" id="formTags"></div>
-      <label class="f">상세 (요구 서류, 한도, 거절 사유, 소요 시간…)</label>
-      <textarea id="detail" placeholder="재직증명서 대신 소득증빙 2년치 요구. 한도 80%만 나옴."></textarea>
-      <button class="submit" type="submit">제보 등록</button>
+      <label class="f" data-i18n="lDetail">상세 (요구 서류, 한도, 거절 사유, 소요 시간…)</label>
+      <textarea id="detail" placeholder="재직증명서 대신 소득증빙 2년치 요구. 한도 80%만 나옴." data-i18n-ph="phDetail"></textarea>
+      <button class="submit" type="submit" data-i18n="submit">제보 등록</button>
     </form>
   </section>
 </main>
@@ -105,6 +108,42 @@ const LOANS = ['전세','주담대','신용'];
 const BANKS = ['KB','신한','우리','하나','NH','기업','카카오뱅크','토스뱅크','케이뱅크','SC제일'];
 const OUTCOMES = ['승인','한도축소','거절','보류'];
 
+const I18N = {
+  sub: 'Same profile, different answer. Pick your bank branch for jeonse, mortgage or credit loans using real reports.',
+  conflictH: '⚠️ Same profile, different answers by branch',
+  browseH: 'Reports matching my profile',
+  formH: 'Report — what did that branch just tell you?',
+  lLoan: 'Loan type', lBank: 'Bank', lBranch: "Branch (e.g. Gangnam, Yeoksam — don't name staff)",
+  lOutcome: 'Outcome', lTags: 'My profile (all that apply)', lDetail: 'Details (documents asked, limit, rejection reason, time taken…)',
+  phBranch: 'Gangnam', phDetail: 'Asked for 2 years of income proof instead of employment cert. Limit only 80%.',
+  submit: 'Submit report', loading: 'Loading reports…', empty: 'No reports yet. Be the first.',
+  justNow: 'just reported', now: 'just now', min: 'm ago', hr: 'h ago', day: 'd ago',
+  cond: 'profile', cnt: (n) => `(${n} reports, last 90 days)`,
+  needTag: 'Pick at least one profile option', needBranch: 'Enter a branch', fail: 'Failed: ', ok: 'Report submitted. Thank you!',
+};
+const KO = { justNow: '방금 제보', now: '방금', min: '분 전', hr: '시간 전', day: '일 전', cond: '조건', cnt: (n) => `(제보 ${n}건, 최근 90일)`,
+  needTag: '내 조건을 하나 이상 선택하세요', needBranch: '지점을 입력하세요', fail: '등록 실패: ', ok: '제보가 등록됐습니다. 고맙습니다!',
+  loading: '제보를 불러오는 중…', empty: '아직 제보가 없습니다. 첫 제보를 남겨주세요.' };
+const VAL_EN = {
+  '전세':'Jeonse','주담대':'Mortgage','신용':'Credit',
+  '승인':'Approved','한도축소':'Limit cut','거절':'Rejected','보류':'On hold',
+  '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
+  '프리랜서/사업소득':'Freelance/business income','재직 1년 미만':'Employed < 1 yr','비거주 1주택':'Own 1 home (not living in)','무주택':'No home owned',
+  '신혼부부':'Newlyweds','보증금 3억 초과':'Deposit > ₩300M','갱신계약':'Lease renewal','외국인/재외국민':'Foreigner/overseas Korean',
+  '생애최초':'First-time buyer','다주택':'Multiple homes','청년(만 34세 이하)':'Youth (≤ 34)','DSR 40% 근접':'DSR near 40%','신용점수 낮음':'Low credit score','HUG/HF 보증':'HUG/HF guarantee',
+};
+let lang = localStorage.getItem('lang') || 'ko';
+const T = k => lang === 'en' ? I18N[k] : (KO[k] !== undefined ? KO[k] : null);
+const V = v => lang === 'en' ? (VAL_EN[v] || v) : v;
+const KO_STATIC = {};
+document.querySelectorAll('[data-i18n]').forEach(el => KO_STATIC[el.dataset.i18n] = el.textContent);
+document.querySelectorAll('[data-i18n-ph]').forEach(el => KO_STATIC[el.dataset.i18nPh] = el.placeholder);
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = lang === 'en' ? I18N[el.dataset.i18n] : KO_STATIC[el.dataset.i18n]);
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = lang === 'en' ? I18N[el.dataset.i18nPh] : KO_STATIC[el.dataset.i18nPh]);
+  document.getElementById('langBtn').textContent = lang === 'en' ? '한국어' : 'EN';
+}
 const configured = !SUPABASE_URL.includes('YOUR_PROJECT');
 if (!configured) document.getElementById('keyWarning').style.display = 'block';
 const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -112,15 +151,16 @@ const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) :
 const rendered = new Set();
 
 function fillSelect(id, opts) {
-  document.getElementById(id).innerHTML = opts.map(o => `<option>${o}</option>`).join('');
+  const el = document.getElementById(id), cur = el.value;
+  el.innerHTML = opts.map(o => `<option value="${o}">${V(o)}</option>`).join('');
+  if (cur) el.value = cur;
 }
-fillSelect('loanType', LOANS);
-fillSelect('bank', BANKS);
-fillSelect('outcome', OUTCOMES);
+function fillSelects() { fillSelect('loanType', LOANS); fillSelect('bank', BANKS); fillSelect('outcome', OUTCOMES); }
+fillSelects();
 
 function tagChips(containerId, name) {
   document.getElementById(containerId).innerHTML = TAGS.map(t =>
-    `<label><input type="checkbox" name="${name}" value="${t}">${t}</label>`).join('');
+    `<label><input type="checkbox" name="${name}" value="${t}"><span>${V(t)}</span></label>`).join('');
   document.getElementById(containerId).addEventListener('change', e => {
     e.target.closest('label').classList.toggle('sel', e.target.checked);
   });
@@ -139,18 +179,18 @@ function normBranch(s) {
 
 function ago(iso) {
   const m = (Date.now() - new Date(iso)) / 60000;
-  if (m < 1) return '방금';
-  if (m < 60) return `${Math.floor(m)}분 전`;
-  if (m < 1440) return `${Math.floor(m/60)}시간 전`;
-  return `${Math.floor(m/1440)}일 전`;
+  if (m < 1) return T('now');
+  if (m < 60) return `${Math.floor(m)}${T('min')}`;
+  if (m < 1440) return `${Math.floor(m/60)}${T('hr')}`;
+  return `${Math.floor(m/1440)}${T('day')}`;
 }
 
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 function reportHtml(r, fresh) {
-  const chips = r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  const chips = r.tags.map(t => `<span class="chip">${esc(V(t))}</span>`).join('');
   return `<div class="report${fresh ? ' fresh' : ''}" data-id="${r.id}">
-    <div><span class="loan">${esc(r.loan_type || '전세')}</span> <b>${esc(r.bank)} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${r.outcome}</span> ${fresh ? '· 방금 제보' : ''}</div>
+    <div><span class="loan">${esc(V(r.loan_type || '전세'))}</span> <b>${esc(V(r.bank))} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${V(r.outcome)}</span> ${fresh ? '· ' + T('justNow') : ''}</div>
     <div>${chips}</div>
     ${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ''}
     <div class="meta">${ago(r.created_at)}</div>
@@ -177,7 +217,7 @@ async function loadReports() {
   const { data } = await q;
   const list = document.getElementById('reportList');
   if (!data || !data.length) {
-    list.innerHTML = '<div class="empty">아직 제보가 없습니다. 첫 제보를 남겨주세요.</div>';
+    list.innerHTML = `<div class="empty">${T('empty')}</div>`;
     return;
   }
   list.innerHTML = '';
@@ -192,7 +232,7 @@ async function loadConflicts() {
   if (!data || !data.length) { sec.style.display = 'none'; return; }
   sec.style.display = 'block';
   el.innerHTML = data.map(c =>
-    `<div class="item"><b class="bank">${c.bank}</b> — <b>${c.tag}</b> 조건: ${c.what_they_said.join(' / ')} <span class="meta">(제보 ${c.report_count}건, 최근 90일)</span></div>`
+    `<div class="item"><b class="bank">${esc(V(c.bank))}</b> — <b>${esc(V(c.tag))}</b> ${T('cond')}: ${c.what_they_said.map(w => esc(w.replace(/→ (\S+)$/, (_, o) => '→ ' + V(o)))).join(' / ')} <span class="meta">${T('cnt')(c.report_count)}</span></div>`
   ).join('');
 }
 
@@ -200,7 +240,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (!sb) return;
   const tags = selectedTags('form');
-  if (!tags.length) { toast('내 조건을 하나 이상 선택하세요'); return; }
+  if (!tags.length) { toast(T('needTag')); return; }
   const row = {
     bank: document.getElementById('bank').value,
     branch: normBranch(document.getElementById('branch').value),
@@ -209,12 +249,12 @@ document.getElementById('form').addEventListener('submit', async e => {
     tags,
     detail: document.getElementById('detail').value.trim() || null,
   };
-  if (!row.branch) { toast('지점을 입력하세요'); return; }
+  if (!row.branch) { toast(T('needBranch')); return; }
   const { error } = await sb.from('reports').insert(row);
-  if (error) { toast('등록 실패: ' + error.message); return; }
+  if (error) { toast(T('fail') + error.message); return; }
   e.target.reset();
   document.querySelectorAll('#formTags label.sel').forEach(l => l.classList.remove('sel'));
-  toast('제보가 등록됐습니다. 고맙습니다!');
+  toast(T('ok'));
 });
 
 function toast(msg) {
@@ -223,6 +263,14 @@ function toast(msg) {
   setTimeout(() => t.style.display = 'none', 2500);
 }
 
+function relabelChips() {
+  document.querySelectorAll('.tags label').forEach(l => { const i = l.querySelector('input'); l.querySelector('span').textContent = V(i.value); });
+}
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en'; localStorage.setItem('lang', lang);
+  applyStatic(); fillSelects(); relabelChips(); loadReports(); loadConflicts();
+});
+if (lang === 'en') { applyStatic(); document.getElementById('reportList').innerHTML = `<div class="empty">${T('loading')}</div>`; }
 if (sb) {
   loadReports();
   loadConflicts();
