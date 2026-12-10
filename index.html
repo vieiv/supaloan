@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그 지점은 뭐래?</title>
+<meta name="description" content="같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.">
+<meta property="og:title" content="그 지점은 뭐래?">
+<meta property="og:description" content="같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, system-ui, sans-serif; background: #f7f7f8; color: #111; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font-size: 26px; letter-spacing: -0.5px; }
+  .sub { color: #666; margin: 6px 0 20px; font-size: 14px; }
+  section { background: #fff; border: 1px solid #e5e5ea; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 15px; margin-bottom: 12px; }
+  label.f { display: block; font-size: 13px; color: #444; margin: 12px 0 4px; }
+  select, input[type=text], textarea { width: 100%; padding: 9px 10px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 14px; background: #fff; }
+  textarea { resize: vertical; min-height: 60px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tags label { border: 1px solid #d4d4d8; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; user-select: none; }
+  .tags input { display: none; }
+  .tags label:on { background: #111; }
+  .tags label.sel { background: #111; color: #fff; border-color: #111; }
+  button.submit { width: 100%; margin-top: 14px; padding: 12px; background: #111; color: #fff; border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .conflict { background: #fff1f0; border: 1px solid #ffccc7; }
+  .conflict .item { padding: 8px 0; border-top: 1px solid #ffd6d2; font-size: 14px; line-height: 1.5; }
+  .conflict .item:first-of-type { border-top: 0; }
+  .conflict b.bank { color: #cf1322; }
+  .report { padding: 10px 0; border-top: 1px solid #eee; font-size: 14px; }
+  .report:first-of-type { border-top: 0; }
+  .report .meta { color: #888; font-size: 12px; margin-top: 3px; }
+  .report .detail { color: #333; margin-top: 4px; white-space: pre-wrap; }
+  .report.fresh { background: #f0f5ff; margin: 0 -16px; padding: 10px 16px; }
+  .chip { display: inline-block; background: #f0f0f2; border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-right: 3px; }
+  .o-승인 { color: #137333; font-weight: 600; }
+  .o-거절 { color: #cf1322; font-weight: 600; }
+  .o-한도축소 { color: #b26a00; font-weight: 600; }
+  .o-보류 { color: #555; font-weight: 600; }
+  .empty { color: #999; font-size: 13px; padding: 6px 0; }
+  #keyWarning { background: #fffbe6; border: 1px solid #ffe58f; display: none; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>그 지점은 뭐래?</h1>
+  <p class="sub">같은 조건, 다른 대답. 전세대출, 지점별 실제 제보로 고르세요.</p>
+
+  <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
+
+  <section class="conflict" id="conflicts" style="display:none">
+    <h2>⚠️ 같은 조건인데 지점마다 답이 다릅니다</h2>
+    <div id="conflictList"></div>
+  </section>
+
+  <section>
+    <h2>내 조건으로 제보 보기</h2>
+    <div class="tags" id="filterTags"></div>
+    <div id="reportList" style="margin-top:12px"><div class="empty">제보를 불러오는 중…</div></div>
+  </section>
+
+  <section>
+    <h2>제보하기 — 방금 나온 그 지점, 뭐라던가요?</h2>
+    <form id="form">
+      <label class="f">은행</label>
+      <select id="bank" required></select>
+      <label class="f">지점 (예: 강남, 역삼 — 직원 이름은 적지 마세요)</label>
+      <input type="text" id="branch" required placeholder="강남">
+      <label class="f">결과</label>
+      <select id="outcome" required></select>
+      <label class="f">내 조건 (해당하는 것 전부)</label>
+      <div class="tags" id="formTags"></div>
+      <label class="f">상세 (요구 서류, 한도, 거절 사유, 소요 시간…)</label>
+      <textarea id="detail" placeholder="재직증명서 대신 소득증빙 2년치 요구. 한도 80%만 나옴."></textarea>
+      <button class="submit" type="submit">제보 등록</button>
+    </form>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// ===== paste your project settings here =====
+const SUPABASE_URL = 'https://tdwypmzqxgkvmuejiccf.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkd3lwbXpxeGdrdm11ZWppY2NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODg1MTksImV4cCI6MjExMjQ2NDUxOX0.vkqigGfqI67qByLcAe6Rn1Qk0XZXhS1McB1I6X3lbog';
+// =============================================
+
+const TAGS = ['프리랜서/사업소득','재직 1년 미만','비거주 1주택','무주택','신혼부부','보증금 3억 초과','갱신계약','외국인/재외국민'];
+const BANKS = ['KB','신한','우리','하나','NH','기업'];
+const OUTCOMES = ['승인','한도축소','거절','보류'];
+
+const configured = !SUPABASE_URL.includes('YOUR_PROJECT');
+if (!configured) document.getElementById('keyWarning').style.display = 'block';
+const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const rendered = new Set();
+
+function fillSelect(id, opts) {
+  document.getElementById(id).innerHTML = opts.map(o => `<option>${o}</option>`).join('');
+}
+fillSelect('bank', BANKS);
+fillSelect('outcome', OUTCOMES);
+
+function tagChips(containerId, name) {
+  document.getElementById(containerId).innerHTML = TAGS.map(t =>
+    `<label><input type="checkbox" name="${name}" value="${t}">${t}</label>`).join('');
+  document.getElementById(containerId).addEventListener('change', e => {
+    e.target.closest('label').classList.toggle('sel', e.target.checked);
+  });
+}
+tagChips('filterTags', 'filter');
+tagChips('formTags', 'form');
+document.getElementById('filterTags').addEventListener('change', loadReports);
+
+function selectedTags(name) {
+  return [...document.querySelectorAll(`input[name=${name}]:checked`)].map(c => c.value);
+}
+
+function normBranch(s) {
+  return s.trim().replace(/\s+/g, '').replace(/(지점|점)$/, '');
+}
+
+function ago(iso) {
+  const m = (Date.now() - new Date(iso)) / 60000;
+  if (m < 1) return '방금';
+  if (m < 60) return `${Math.floor(m)}분 전`;
+  if (m < 1440) return `${Math.floor(m/60)}시간 전`;
+  return `${Math.floor(m/1440)}일 전`;
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function reportHtml(r, fresh) {
+  const chips = r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  return `<div class="report${fresh ? ' fresh' : ''}" data-id="${r.id}">
+    <div><b>${esc(r.bank)} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${r.outcome}</span> ${fresh ? '· 방금 제보' : ''}</div>
+    <div>${chips}</div>
+    ${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ''}
+    <div class="meta">${ago(r.created_at)}</div>
+  </div>`;
+}
+
+function prependReport(r, fresh) {
+  if (rendered.has(r.id)) return;
+  const sel = selectedTags('filter');
+  if (!sel.every(t => r.tags.includes(t))) return;
+  rendered.add(r.id);
+  const list = document.getElementById('reportList');
+  const empty = list.querySelector('.empty');
+  if (empty) empty.remove();
+  list.insertAdjacentHTML('afterbegin', reportHtml(r, fresh));
+}
+
+async function loadReports() {
+  if (!sb) return;
+  rendered.clear();
+  const sel = selectedTags('filter');
+  let q = sb.from('reports').select('*').order('created_at', { ascending: false }).limit(50);
+  if (sel.length) q = q.contains('tags', sel);
+  const { data } = await q;
+  const list = document.getElementById('reportList');
+  if (!data || !data.length) {
+    list.innerHTML = '<div class="empty">아직 제보가 없습니다. 첫 제보를 남겨주세요.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  data.forEach(r => { rendered.add(r.id); list.insertAdjacentHTML('beforeend', reportHtml(r, false)); });
+}
+
+async function loadConflicts() {
+  if (!sb) return;
+  const { data } = await sb.from('branch_conflicts').select('*');
+  const sec = document.getElementById('conflicts');
+  const el = document.getElementById('conflictList');
+  if (!data || !data.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  el.innerHTML = data.map(c =>
+    `<div class="item"><b class="bank">${c.bank}</b> — <b>${c.tag}</b> 조건: ${c.what_they_said.join(' / ')} <span class="meta">(제보 ${c.report_count}건, 최근 90일)</span></div>`
+  ).join('');
+}
+
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!sb) return;
+  const tags = selectedTags('form');
+  if (!tags.length) { toast('내 조건을 하나 이상 선택하세요'); return; }
+  const row = {
+    bank: document.getElementById('bank').value,
+    branch: normBranch(document.getElementById('branch').value),
+    outcome: document.getElementById('outcome').value,
+    tags,
+    detail: document.getElementById('detail').value.trim() || null,
+  };
+  if (!row.branch) { toast('지점을 입력하세요'); return; }
+  const { error } = await sb.from('reports').insert(row);
+  if (error) { toast('등록 실패: ' + error.message); return; }
+  e.target.reset();
+  document.querySelectorAll('#formTags label.sel').forEach(l => l.classList.remove('sel'));
+  toast('제보가 등록됐습니다. 고맙습니다!');
+});
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+if (sb) {
+  loadReports();
+  loadConflicts();
+  sb.channel('reports-live')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reports' },
+        p => { prependReport(p.new, true); loadConflicts(); })
+    .subscribe();
+}
+</script>
+</body>
+</html>
