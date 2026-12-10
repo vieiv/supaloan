@@ -37,7 +37,12 @@
   .conflict h2 { color: var(--pink); }
   .conflict .item { padding: 9px 0; border-top: 1px dashed #4a2236; font-size: 14px; line-height: 1.55; }
   .conflict .item:first-of-type { border-top: 0; }
+  .conflict summary { cursor: pointer; }
   .conflict b.bank { color: var(--pink); }
+  .filters { display: flex; gap: 12px; margin-bottom: 10px; }
+  .filters > div { flex: 1; min-width: 0; }
+  .smallButton { background: transparent; color: var(--acid); border: 1px dashed var(--line); border-radius: 8px; padding: 5px 9px; margin-top: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  .smallButton:disabled, .submit:disabled { opacity: .65; cursor: default; }
   .report { padding: 12px 0; border-top: 1px dashed var(--line); font-size: 14px; }
   .report:first-of-type { border-top: 0; }
   .report .meta, .meta { color: var(--mute); font-size: 12px; margin-top: 4px; font-family: 'Space Mono', 'IBM Plex Sans KR', sans-serif; }
@@ -61,18 +66,23 @@
 <main>
   <button id="langBtn" type="button">EN</button>
   <h1 data-i18n="h1">그 지점은 뭐래?</h1>
-  <p class="sub" data-i18n="sub">같은 조건, 다른 대답. 전세·주담대·신용대출, 지점별 실제 제보로 고르세요.</p>
+  <p class="sub" data-i18n="sub">전세·주담대·신용대출, 은행 지점에서 어떤 답변을 들었는지 제보를 확인하세요.</p>
 
   <section id="keyWarning">index.html 상단의 SUPABASE_URL / SUPABASE_ANON_KEY를 입력해야 동작합니다.</section>
 
   <section class="conflict" id="conflicts" style="display:none">
-    <h2 data-i18n="conflictH">⚠️ 같은 조건인데 지점마다 답이 다릅니다</h2>
+    <h2 data-i18n="conflictH">⚠️ 공통 조건이 있지만 답변이 다릅니다</h2>
     <div id="conflictList"></div>
   </section>
 
   <section>
     <h2 data-i18n="browseH">내 조건으로 제보 보기</h2>
+    <div class="filters">
+      <div><label class="f" for="filterBank" data-i18n="lBank">은행</label><select id="filterBank"></select></div>
+      <div><label class="f" for="filterLoan" data-i18n="lLoan">대출 종류</label><select id="filterLoan"></select></div>
+    </div>
     <div class="tags" id="filterTags"></div>
+    <button id="copyLink" class="smallButton" type="button" data-i18n="copyLink">링크 복사</button>
     <div id="reportList" style="margin-top:12px"><div class="empty">제보를 불러오는 중…</div></div>
   </section>
 
@@ -83,19 +93,19 @@
       <select id="loanType" required></select>
       <label class="f" data-i18n="lBank">은행</label>
       <select id="bank" required></select>
-      <label class="f" data-i18n="lBranch">지점 (예: 강남, 역삼 — 직원 이름은 적지 마세요)</label>
-      <input type="text" id="branch" required placeholder="강남" data-i18n-ph="phBranch">
+      <label class="f" for="branch" data-i18n="lBranch">지점 (예: 강남, 역삼 — 직원 이름·연락처는 쓰지 마세요)</label>
+      <input type="text" id="branch" required placeholder="예: 강남 — 직원 이름·연락처는 쓰지 마세요" data-i18n-ph="phBranch">
       <label class="f" data-i18n="lOutcome">결과</label>
       <select id="outcome" required></select>
       <label class="f" data-i18n="lTags">내 조건 (해당하는 것 전부)</label>
       <div class="tags" id="formTags"></div>
       <label class="f" data-i18n="lDetail">상세 (요구 서류, 한도, 거절 사유, 소요 시간…)</label>
-      <textarea id="detail" placeholder="재직증명서 대신 소득증빙 2년치 요구. 한도 80%만 나옴." data-i18n-ph="phDetail"></textarea>
+      <textarea id="detail" maxlength="300" placeholder="직원 이름·연락처는 쓰지 마세요" data-i18n-ph="phDetail"></textarea>
       <button class="submit" type="submit" data-i18n="submit">제보 등록</button>
     </form>
   </section>
 </main>
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 // ===== paste your project settings here =====
@@ -110,20 +120,35 @@ const OUTCOMES = ['승인','한도축소','거절','보류'];
 
 const I18N = {
   h1: 'What did that branch say?',
-  sub: 'Same profile, different answer. Pick your bank branch for jeonse, mortgage or credit loans using real reports.',
-  conflictH: '⚠️ Same profile, different answers by branch',
+  sub: 'See what people were told at Korean bank branches about jeonse, mortgage, and credit loans.',
+  conflictH: '⚠️ Different answers for a shared profile tag',
   browseH: 'Reports matching my profile',
   formH: 'Report — what did that branch just tell you?',
-  lLoan: 'Loan type', lBank: 'Bank', lBranch: "Branch (e.g. Gangnam, Yeoksam — don't name staff)",
+  lLoan: 'Loan type', lBank: 'Bank', lBranch: "Branch (e.g. Gangnam, Yeoksam — don't include staff names or contact details)",
   lOutcome: 'Outcome', lTags: 'My profile (all that apply)', lDetail: 'Details (documents asked, limit, rejection reason, time taken…)',
-  phBranch: 'Gangnam', phDetail: 'Asked for 2 years of income proof instead of employment cert. Limit only 80%.',
+  phBranch: "e.g. Gangnam — don't include staff names or contact details", phDetail: "Don't include staff names or contact details",
   submit: 'Submit report', loading: 'Loading reports…', empty: 'No reports yet. Be the first.',
   justNow: 'just reported', now: 'just now', min: 'm ago', hr: 'h ago', day: 'd ago',
-  cond: 'profile', cnt: (n) => `(${n} reports, last 90 days)`,
-  needTag: 'Pick at least one profile option', needBranch: 'Enter a branch', fail: 'Failed: ', ok: 'Report submitted. Thank you!',
+  cnt: (n, people) => `(${n} reports from ${people} people, last 90 days)`,
+  conflictDetails: 'These reports share one tag; other details may differ.',
+  needTag: 'Pick at least one profile option', needBranch: 'Enter a branch', fail: 'Could not submit the report. Please try again.', ok: 'Report submitted. Thank you!',
+  authFail: 'Could not start an anonymous session. Please try again.',
+  dailyLimit: 'You’ve reached the limit of 3 reports in 24 hours. Please try again later.',
+  flag: 'Report', flagOk: 'Thanks. This report was flagged for review.', flagDuplicate: 'You’ve already flagged this report.',
+  flagFail: 'Could not flag this report. Please try again.',
+  all: 'All', copyLink: 'Copy link', copied: 'Filter link copied.',
+  copyFail: 'Could not copy the link. You can copy it from the address bar.',
+  loadFail: 'Could not load reports. Please try again.',
 };
-const KO = { justNow: '방금 제보', now: '방금', min: '분 전', hr: '시간 전', day: '일 전', cond: '조건', cnt: (n) => `(제보 ${n}건, 최근 90일)`,
-  needTag: '내 조건을 하나 이상 선택하세요', needBranch: '지점을 입력하세요', fail: '등록 실패: ', ok: '제보가 등록됐습니다. 고맙습니다!',
+const KO = { justNow: '방금 제보', now: '방금', min: '분 전', hr: '시간 전', day: '일 전', cnt: (n, people) => `(최근 90일, ${people}명의 제보 ${n}건)`,
+  conflictDetails: '이 제보들은 공통 태그가 하나 있지만, 다른 조건은 다를 수 있습니다.',
+  needTag: '내 조건을 하나 이상 선택하세요', needBranch: '지점을 입력하세요', fail: '제보를 등록하지 못했습니다. 다시 시도해 주세요.', ok: '제보가 등록됐습니다. 고맙습니다!',
+  authFail: '익명 세션을 시작하지 못했습니다. 다시 시도해 주세요.',
+  dailyLimit: '24시간 동안 제보는 3건까지 등록할 수 있습니다. 나중에 다시 시도해 주세요.',
+  flag: '신고', flagOk: '검토할 수 있도록 신고를 접수했습니다. 고맙습니다.', flagDuplicate: '이미 신고한 제보입니다.',
+  flagFail: '신고를 접수하지 못했습니다. 다시 시도해 주세요.',
+  all: '전체', copied: '필터 링크를 복사했습니다.', copyFail: '링크를 복사하지 못했습니다. 주소창에서 복사할 수 있습니다.',
+  loadFail: '제보를 불러오지 못했습니다. 다시 시도해 주세요.',
   loading: '제보를 불러오는 중…', empty: '아직 제보가 없습니다. 첫 제보를 남겨주세요.' };
 const VAL_EN = {
   '전세':'Jeonse','주담대':'Mortgage','신용':'Credit',
@@ -149,30 +174,104 @@ const configured = !SUPABASE_URL.includes('YOUR_PROJECT');
 if (!configured) document.getElementById('keyWarning').style.display = 'block';
 const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+let sessionRequest;
+function ensureSession() {
+  if (!sessionRequest) {
+    sessionRequest = (async () => {
+      const { data, error } = await sb.auth.getSession();
+      if (error) return false;
+      if (data.session) return true;
+      const result = await sb.auth.signInAnonymously();
+      return !result.error && Boolean(result.data.session);
+    })().catch(() => false).finally(() => { sessionRequest = null; });
+  }
+  return sessionRequest;
+}
+
 const rendered = new Set();
+const list = document.getElementById('reportList');
+const bankFilter = document.getElementById('filterBank');
+const loanFilter = document.getElementById('filterLoan');
+const reportColumns = 'id, created_at, bank, branch, outcome, tags, detail, loan_type, hidden';
+let reportRequest = 0;
 
 function fillSelect(id, opts) {
   const el = document.getElementById(id), cur = el.value;
-  el.innerHTML = opts.map(o => `<option value="${o}">${V(o)}</option>`).join('');
+  el.replaceChildren(...opts.map(o => new Option(o ? V(o) : T('all'), o)));
   if (cur) el.value = cur;
 }
-function fillSelects() { fillSelect('loanType', LOANS); fillSelect('bank', BANKS); fillSelect('outcome', OUTCOMES); }
+function fillSelects() {
+  fillSelect('loanType', LOANS);
+  fillSelect('bank', BANKS);
+  fillSelect('outcome', OUTCOMES);
+  fillSelect('filterBank', ['', ...BANKS]);
+  fillSelect('filterLoan', ['', ...LOANS]);
+}
 fillSelects();
 
 function tagChips(containerId, name) {
-  document.getElementById(containerId).innerHTML = TAGS.map(t =>
-    `<label><input type="checkbox" name="${name}" value="${t}"><span>${V(t)}</span></label>`).join('');
-  document.getElementById(containerId).addEventListener('change', e => {
+  const container = document.getElementById(containerId);
+  container.replaceChildren(...TAGS.map(t => {
+    const label = node('label');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.name = name;
+    input.value = t;
+    label.append(input, node('span', '', V(t)));
+    return label;
+  }));
+  container.addEventListener('change', e => {
     e.target.closest('label').classList.toggle('sel', e.target.checked);
   });
 }
 tagChips('filterTags', 'filter');
 tagChips('formTags', 'form');
-document.getElementById('filterTags').addEventListener('change', loadReports);
 
 function selectedTags(name) {
   return [...document.querySelectorAll(`input[name=${name}]:checked`)].map(c => c.value);
 }
+
+function filters() {
+  return { tags: selectedTags('filter'), bank: bankFilter.value, loan: loanFilter.value };
+}
+
+function restoreFilters() {
+  const params = new URLSearchParams(location.search);
+  const tags = (params.get('tags') || '').split(',');
+  for (const input of document.querySelectorAll('#filterTags input')) {
+    input.checked = tags.includes(input.value);
+    input.closest('label').classList.toggle('sel', input.checked);
+  }
+  if (BANKS.includes(params.get('bank'))) bankFilter.value = params.get('bank');
+  if (LOANS.includes(params.get('loan'))) loanFilter.value = params.get('loan');
+}
+
+function filterURL() {
+  const url = new URL(location.href);
+  const { tags, loan, bank } = filters();
+  url.search = '';
+  if (tags.length) url.searchParams.set('tags', tags.join(','));
+  if (loan) url.searchParams.set('loan', loan);
+  if (bank) url.searchParams.set('bank', bank);
+  return url;
+}
+
+function changeFilters() {
+  if (location.href !== filterURL().href) history.replaceState(null, '', filterURL());
+  loadReports();
+}
+
+for (const el of [document.getElementById('filterTags'), bankFilter, loanFilter]) {
+  el.addEventListener('change', changeFilters);
+}
+document.getElementById('copyLink').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(filterURL().href);
+    toast(T('copied'));
+  } catch {
+    toast(T('copyFail'));
+  }
+});
 
 function normBranch(s) {
   return s.trim().replace(/\s+/g, '').replace(/(지점|점)$/, '');
@@ -186,55 +285,124 @@ function ago(iso) {
   return `${Math.floor(m/1440)}${T('day')}`;
 }
 
-function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function node(tag, className, value) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (value !== undefined) el.textContent = value;
+  return el;
+}
 
-function reportHtml(r, fresh) {
-  const chips = r.tags.map(t => `<span class="chip">${esc(V(t))}</span>`).join('');
-  return `<div class="report${fresh ? ' fresh' : ''}" data-id="${r.id}">
-    <div><span class="loan">${esc(V(r.loan_type || '전세'))}</span> <b>${esc(V(r.bank))} ${esc(r.branch)}</b> · <span class="o-${r.outcome}">${V(r.outcome)}</span> ${fresh ? '· ' + T('justNow') : ''}</div>
-    <div>${chips}</div>
-    ${r.detail ? `<div class="detail">${esc(r.detail)}</div>` : ''}
-    <div class="meta">${ago(r.created_at)}</div>
-  </div>`;
+function reportNode(r, fresh) {
+  const card = node('div', fresh ? 'report fresh' : 'report');
+  card.dataset.id = r.id;
+  const headline = node('div');
+  headline.append(node('span', 'loan', V(r.loan_type || '전세')), ' ',
+    node('b', '', `${V(r.bank)} ${r.branch}`), ' · ',
+    node('span', OUTCOMES.includes(r.outcome) ? `o-${r.outcome}` : '', V(r.outcome)));
+  if (fresh) headline.append(' · ', T('justNow'));
+  const chips = node('div');
+  chips.append(...r.tags.map(t => node('span', 'chip', V(t))));
+  card.append(headline, chips);
+  if (r.detail) card.append(node('div', 'detail', r.detail));
+  card.append(node('div', 'meta', ago(r.created_at)));
+  const flag = node('button', 'smallButton', T('flag'));
+  flag.type = 'button';
+  flag.addEventListener('click', () => flagReport(r.id, flag));
+  card.append(flag);
+  return card;
+}
+
+async function flagReport(id, button) {
+  button.disabled = true;
+  try {
+    if (!await ensureSession()) { toast(T('authFail')); return; }
+    const { error } = await sb.from('flags').insert({ report_id: id });
+    toast(T(!error ? 'flagOk' : error.code === '23505' ? 'flagDuplicate' : 'flagFail'));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function matchesFilters(r, { tags, bank, loan }) {
+  return !r.hidden && (!bank || r.bank === bank) && (!loan || r.loan_type === loan) &&
+    tags.every(t => r.tags.includes(t));
 }
 
 function prependReport(r, fresh) {
+  if (!matchesFilters(r, filters())) return;
   if (rendered.has(r.id)) return;
-  const sel = selectedTags('filter');
-  if (!sel.every(t => r.tags.includes(t))) return;
   rendered.add(r.id);
-  const list = document.getElementById('reportList');
   const empty = list.querySelector('.empty');
   if (empty) empty.remove();
-  list.insertAdjacentHTML('afterbegin', reportHtml(r, fresh));
+  list.prepend(reportNode(r, fresh));
 }
 
 async function loadReports() {
   if (!sb) return;
+  const { tags, bank, loan } = filters();
+  const request = ++reportRequest;
   rendered.clear();
-  const sel = selectedTags('filter');
-  let q = sb.from('reports').select('*').order('created_at', { ascending: false }).limit(50);
-  if (sel.length) q = q.contains('tags', sel);
-  const { data } = await q;
-  const list = document.getElementById('reportList');
-  if (!data || !data.length) {
-    list.innerHTML = `<div class="empty">${T('empty')}</div>`;
+  list.replaceChildren(node('div', 'empty', T('loading')));
+  let q = visibleReports().limit(50);
+  if (tags.length) q = q.contains('tags', tags);
+  if (bank) q = q.eq('bank', bank);
+  if (loan) q = q.eq('loan_type', loan);
+  const { data, error } = await q;
+  if (request !== reportRequest) return;
+  if (!data?.length && !rendered.size) {
+    list.replaceChildren(node('div', 'empty', T(error ? 'loadFail' : 'empty')));
     return;
   }
-  list.innerHTML = '';
-  data.forEach(r => { rendered.add(r.id); list.insertAdjacentHTML('beforeend', reportHtml(r, false)); });
+  for (const r of data || []) {
+    if (rendered.has(r.id)) continue;
+    rendered.add(r.id);
+    list.append(reportNode(r, false));
+  }
 }
 
+function visibleReports() {
+  return sb.from('reports').select(reportColumns).eq('hidden', false)
+    .order('created_at', { ascending: false });
+}
+
+async function loadConflictReports(c, container) {
+  container.replaceChildren(node('div', 'empty', T('loading')));
+  const cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
+  const { data, error } = await visibleReports().eq('bank', c.bank).eq('loan_type', c.loan_type)
+    .contains('tags', [c.tag]).gt('created_at', cutoff);
+  if (error || !data.length) {
+    container.replaceChildren(node('div', 'empty', T(error ? 'loadFail' : 'empty')));
+    return;
+  }
+  container.replaceChildren(...data.map(r => reportNode(r, false)));
+}
+
+let conflictRequest = 0;
 async function loadConflicts() {
   if (!sb) return;
+  const request = ++conflictRequest;
   const { data } = await sb.from('branch_conflicts').select('*');
+  if (request !== conflictRequest) return;
   const sec = document.getElementById('conflicts');
   const el = document.getElementById('conflictList');
-  if (!data || !data.length) { sec.style.display = 'none'; return; }
+  if (!data || !data.length) { sec.style.display = 'none'; el.replaceChildren(); return; }
+  const expanded = new Set([...el.querySelectorAll('details[open]')].map(item => item.dataset.key));
+  el.replaceChildren(...data.map(c => {
+    const item = node('details', 'item');
+    item.dataset.key = JSON.stringify([c.bank, c.loan_type, c.tag]);
+    const summary = node('summary');
+    const answers = c.what_they_said.map(w => w.replace(/→ (\S+)$/, (_, o) => '→ ' + V(o))).join(' / ');
+    summary.append(node('b', 'bank', V(c.bank)), ' — ', node('span', 'loan', V(c.loan_type)),
+      ' ', node('b', '', V(c.tag)), `: ${answers} `, node('span', 'meta', T('cnt')(c.report_count, c.reporters)));
+    const reports = node('div');
+    item.append(summary, node('p', 'meta', T('conflictDetails')), reports);
+    item.addEventListener('toggle', () => {
+      if (item.open) loadConflictReports(c, reports);
+    });
+    item.open = expanded.has(item.dataset.key);
+    return item;
+  }));
   sec.style.display = 'block';
-  el.innerHTML = data.map(c =>
-    `<div class="item"><b class="bank">${esc(V(c.bank))}</b> — <b>${esc(V(c.tag))}</b> ${T('cond')}: ${c.what_they_said.map(w => esc(w.replace(/→ (\S+)$/, (_, o) => '→ ' + V(o)))).join(' / ')} <span class="meta">${T('cnt')(c.report_count)}</span></div>`
-  ).join('');
 }
 
 document.getElementById('form').addEventListener('submit', async e => {
@@ -251,17 +419,31 @@ document.getElementById('form').addEventListener('submit', async e => {
     detail: document.getElementById('detail').value.trim() || null,
   };
   if (!row.branch) { toast(T('needBranch')); return; }
-  const { error } = await sb.from('reports').insert(row);
-  if (error) { toast(T('fail') + error.message); return; }
-  e.target.reset();
-  document.querySelectorAll('#formTags label.sel').forEach(l => l.classList.remove('sel'));
-  toast(T('ok'));
+  const form = e.target;
+  const submit = form.querySelector('button.submit');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  try {
+    if (!await ensureSession()) { toast(T('authFail')); return; }
+    const { error } = await sb.from('reports').insert(row);
+    if (error) {
+      toast(T(error.message.includes('daily report limit reached') ? 'dailyLimit' : 'fail'));
+      return;
+    }
+    form.reset();
+    document.querySelectorAll('#formTags label.sel').forEach(l => l.classList.remove('sel'));
+    toast(T('ok'));
+  } finally {
+    submit.disabled = false;
+  }
 });
 
+let toastTimer;
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = 'none', 2500);
 }
 
 function relabelChips() {
@@ -271,14 +453,26 @@ document.getElementById('langBtn').addEventListener('click', () => {
   lang = lang === 'en' ? 'ko' : 'en'; localStorage.setItem('lang', lang);
   applyStatic(); fillSelects(); relabelChips(); loadReports(); loadConflicts();
 });
-if (lang === 'en') { applyStatic(); document.getElementById('reportList').innerHTML = `<div class="empty">${T('loading')}</div>`; }
+applyStatic();
+restoreFilters();
+list.replaceChildren(node('div', 'empty', T('loading')));
 if (sb) {
   loadReports();
   loadConflicts();
-  sb.channel('reports-live')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reports' },
-        p => { prependReport(p.new, true); loadConflicts(); })
-    .subscribe();
+  ensureSession().then(() => {
+    sb.channel('reports-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reports' }, p => {
+        if (p.new.hidden) return;
+        prependReport(p.new, true);
+        loadConflicts();
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          loadReports();
+          loadConflicts();
+        }
+      });
+  });
 }
 </script>
 </body>
