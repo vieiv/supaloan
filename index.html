@@ -221,6 +221,14 @@ const FR = {
   flag: 'Signaler', flagOk: 'Merci. Ce témoignage a été signalé pour examen.', flagDuplicate: 'Vous avez déjà signalé ce témoignage.', flagFail: 'Impossible de signaler ce témoignage. Réessayez.',
   all: 'Tous', copyLink: 'Copier le lien', copied: 'Lien des filtres copié.', copyFail: 'Impossible de copier le lien. Vous pouvez le copier depuis la barre d’adresse.',
   loadFail: 'Impossible de charger les témoignages. Réessayez.',
+  search: 'Rechercher par quartier ou par agence', freshness: 'Période des témoignages', recent: '30 derniers jours',
+  sort: 'Trier par', newest: 'Les plus récents', confirmedSort: 'Les plus confirmés',
+  scorecards: 'Témoignages par agence',
+  scoreIntro: 'Témoignages correspondant à vos filtres, regroupés par agence et type de prêt. Ce n’est ni un classement ni une recommandation.',
+  rateField: 'Taux proposé (%)', limitField: 'Plafond (% du prix ou du dépôt)', daysField: 'Délai de traitement (jours)',
+  rateTerm: 'Taux proposé', limitTerm: 'Plafond', daysTerm: 'Délai en jours', documentsField: 'Justificatifs supplémentaires demandés (facultatif)',
+  documentsTerm: 'Justificatifs supplémentaires', medianTerms: 'Médianes des conditions déclarées', latestReport: 'Dernier témoignage',
+  sameHere: 'Moi aussi', confirmed: 'Confirmé', confirmFail: 'Impossible de confirmer ce témoignage. Réessayez.',
 };
 const IT = {
   language: 'Lingua', keyWarning: 'Per usare l’app, imposta SUPABASE_URL e SUPABASE_ANON_KEY in index.html.',
@@ -238,6 +246,14 @@ const IT = {
   flag: 'Segnala', flagOk: 'Grazie. La testimonianza è stata segnalata per una verifica.', flagDuplicate: 'Hai già segnalato questa testimonianza.', flagFail: 'Impossibile segnalare la testimonianza. Riprova.',
   all: 'Tutti', copyLink: 'Copia link', copied: 'Link con i filtri copiato.', copyFail: 'Impossibile copiare il link. Puoi copiarlo dalla barra degli indirizzi.',
   loadFail: 'Impossibile caricare le testimonianze. Riprova.',
+  search: 'Cerca per quartiere o filiale', freshness: 'Periodo delle testimonianze', recent: 'Ultimi 30 giorni',
+  sort: 'Ordina per', newest: 'Più recenti', confirmedSort: 'Più confermate',
+  scorecards: 'Riepilogo per filiale',
+  scoreIntro: 'Testimonianze corrispondenti ai filtri, raggruppate per filiale e tipo di prestito. Non è una classifica né una raccomandazione.',
+  rateField: 'Tasso offerto (%)', limitField: 'Massimale (% del prezzo o del deposito)', daysField: 'Tempo di elaborazione (giorni)',
+  rateTerm: 'Tasso offerto', limitTerm: 'Massimale', daysTerm: 'Giorni di elaborazione', documentsField: 'Documenti aggiuntivi richiesti (facoltativo)',
+  documentsTerm: 'Documenti aggiuntivi', medianTerms: 'Valori mediani delle condizioni riportate', latestReport: 'Ultima testimonianza',
+  sameHere: 'Anche a me', confirmed: 'Confermato', confirmFail: 'Impossibile confermare la testimonianza. Riprova.',
 };
 const DE = {
   language: 'Sprache', keyWarning: 'Trage SUPABASE_URL und SUPABASE_ANON_KEY in index.html ein, um die App zu nutzen.',
@@ -255,6 +271,14 @@ const DE = {
   flag: 'Melden', flagOk: 'Danke. Der Bericht wurde zur Prüfung gemeldet.', flagDuplicate: 'Du hast diesen Bericht bereits gemeldet.', flagFail: 'Der Bericht konnte nicht gemeldet werden. Versuche es erneut.',
   all: 'Alle', copyLink: 'Link kopieren', copied: 'Filterlink kopiert.', copyFail: 'Der Link konnte nicht kopiert werden. Du kannst ihn aus der Adressleiste kopieren.',
   loadFail: 'Die Berichte konnten nicht geladen werden. Versuche es erneut.',
+  search: 'Nach Stadtbezirk oder Filiale suchen', freshness: 'Zeitraum der Berichte', recent: 'Letzte 30 Tage',
+  sort: 'Sortieren nach', newest: 'Neueste zuerst', confirmedSort: 'Meiste Bestätigungen',
+  scorecards: 'Berichte nach Filiale',
+  scoreIntro: 'Berichte passend zu deinen Filtern, gruppiert nach Filiale und Kreditart. Das ist weder eine Rangliste noch eine Empfehlung.',
+  rateField: 'Angebotener Zinssatz (%)', limitField: 'Kreditlimit (% des Kaufpreises oder der Kaution)', daysField: 'Bearbeitungszeit (Tage)',
+  rateTerm: 'Angebotener Zinssatz', limitTerm: 'Kreditlimit', daysTerm: 'Bearbeitungstage', documentsField: 'Zusätzlich verlangte Unterlagen (optional)',
+  documentsTerm: 'Zusätzliche Unterlagen', medianTerms: 'Medianwerte der gemeldeten Konditionen', latestReport: 'Letzter Bericht',
+  sameHere: 'Bei mir auch', confirmed: 'Bestätigt', confirmFail: 'Der Bericht konnte nicht bestätigt werden. Versuche es erneut.',
 };
 const ES = {
   language: 'Idioma', keyWarning: 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en index.html para usar la aplicación.',
@@ -272,8 +296,18 @@ const ES = {
   flag: 'Denunciar', flagOk: 'Gracias. El testimonio se ha denunciado para su revisión.', flagDuplicate: 'Ya denunciaste este testimonio.', flagFail: 'No se pudo denunciar el testimonio. Inténtalo de nuevo.',
   all: 'Todos', copyLink: 'Copiar enlace', copied: 'Enlace de los filtros copiado.', copyFail: 'No se pudo copiar el enlace. Puedes copiarlo desde la barra de direcciones.',
   loadFail: 'No se pudieron cargar los testimonios. Inténtalo de nuevo.',
+  search: 'Buscar por distrito o sucursal', freshness: 'Antigüedad del testimonio', recent: 'Últimos 30 días',
+  sort: 'Ordenar por', newest: 'Más recientes', confirmedSort: 'Más confirmados',
+  scorecards: 'Resumen de testimonios por sucursal',
+  scoreIntro: 'Testimonios que coinciden con tus filtros, agrupados por sucursal y tipo de préstamo. No es una clasificación ni una recomendación.',
+  rateField: 'Tasa ofrecida (%)', limitField: 'Límite (% del precio o del depósito)', daysField: 'Tiempo de tramitación (días)',
+  rateTerm: 'Tasa ofrecida', limitTerm: 'Límite', daysTerm: 'Días de tramitación', documentsField: 'Documentos adicionales solicitados (opcional)',
+  documentsTerm: 'Documentos adicionales', medianTerms: 'Medianas de las condiciones declaradas', latestReport: 'Último testimonio',
+  sameHere: 'A mí también', confirmed: 'Confirmado', confirmFail: 'No se pudo confirmar este testimonio. Inténtalo de nuevo.',
 };
 const VAL_FR = {
+  '소득증빙':'Justificatif de revenus','재직증명서':'Attestation d’emploi','주민등록등본':'Attestation d’inscription au registre de résidence',
+  '가족관계증명서':'Certificat de liens familiaux','임대차계약서':'Contrat de location','등기부등본':'Extrait du registre foncier',
   '전세':'Prêt pour dépôt jeonse','주담대':'Prêt hypothécaire','신용':'Prêt sans garantie',
   '승인':'Accepté','한도축소':'Plafond réduit','거절':'Refusé','보류':'En attente',
   '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
@@ -282,6 +316,8 @@ const VAL_FR = {
   '생애최초':'Premier achat immobilier','다주택':'Plusieurs logements en propriété','청년(만 34세 이하)':'Jeunes (34 ans ou moins)','DSR 40% 근접':'Ratio de service de la dette proche de 40 %','신용점수 낮음':'Score de crédit faible','HUG/HF 보증':'Garantie HUG/HF',
 };
 const VAL_IT = {
+  '소득증빙':'Attestazione del reddito','재직증명서':'Certificato di lavoro','주민등록등본':'Certificato di iscrizione anagrafica',
+  '가족관계증명서':'Certificato dei rapporti familiari','임대차계약서':'Contratto di locazione','등기부등본':'Estratto del registro immobiliare',
   '전세':'Prestito per deposito jeonse','주담대':'Mutuo ipotecario','신용':'Prestito senza garanzia',
   '승인':'Approvato','한도축소':'Massimale ridotto','거절':'Rifiutato','보류':'In sospeso',
   '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
@@ -290,6 +326,8 @@ const VAL_IT = {
   '생애최초':'Primo acquisto di una casa','다주택':'Più case di proprietà','청년(만 34세 이하)':'Giovani (fino a 34 anni)','DSR 40% 근접':'Rapporto di servizio del debito vicino al 40%','신용점수 낮음':'Merito creditizio basso','HUG/HF 보증':'Garanzia HUG/HF',
 };
 const VAL_DE = {
+  '소득증빙':'Einkommensnachweis','재직증명서':'Beschäftigungsbescheinigung','주민등록등본':'Meldebescheinigung',
+  '가족관계증명서':'Bescheinigung über Familienverhältnisse','임대차계약서':'Mietvertrag','등기부등본':'Grundbuchauszug',
   '전세':'Jeonse-Kautionskredit','주담대':'Hypothekendarlehen','신용':'Unbesicherter Kredit',
   '승인':'Genehmigt','한도축소':'Kreditlimit gesenkt','거절':'Abgelehnt','보류':'Zurückgestellt',
   '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
@@ -298,6 +336,8 @@ const VAL_DE = {
   '생애최초':'Erster Immobilienkauf','다주택':'Mehrere Immobilien im Eigentum','청년(만 34세 이하)':'Junge Menschen (bis 34 Jahre)','DSR 40% 근접':'Schuldendienstquote nahe 40 %','신용점수 낮음':'Niedrige Kreditwürdigkeit','HUG/HF 보증':'HUG/HF-Garantie',
 };
 const VAL_ES = {
+  '소득증빙':'Justificante de ingresos','재직증명서':'Certificado de empleo','주민등록등본':'Certificado de inscripción en el registro de residentes',
+  '가족관계증명서':'Certificado de relaciones familiares','임대차계약서':'Contrato de alquiler','등기부등본':'Extracto del registro de la propiedad',
   '전세':'Préstamo para el depósito jeonse','주담대':'Préstamo hipotecario','신용':'Préstamo sin garantía',
   '승인':'Aprobado','한도축소':'Límite reducido','거절':'Rechazado','보류':'En espera',
   '신한':'Shinhan','우리':'Woori','하나':'Hana','기업':'IBK','카카오뱅크':'KakaoBank','토스뱅크':'Toss Bank','케이뱅크':'K Bank','SC제일':'SC First',
@@ -313,9 +353,8 @@ const values = { en: VAL_EN, ko: {}, fr: VAL_FR, it: VAL_IT, de: VAL_DE, es: VAL
 const language = document.getElementById('language');
 const savedLang = localStorage.getItem('lang');
 let lang = Object.hasOwn(strings, savedLang) ? savedLang : 'en';
-const T = k => strings[lang][k] ?? I18N[k];
-const V = v => Object.hasOwn(values[lang], v) ? values[lang][v] :
-  lang !== 'ko' && Object.hasOwn(VAL_EN, v) ? VAL_EN[v] : v;
+const T = k => strings[lang][k];
+const V = v => Object.hasOwn(values[lang], v) ? values[lang][v] : v;
 function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
